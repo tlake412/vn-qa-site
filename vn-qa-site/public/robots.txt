@@ -1,0 +1,4 @@
+# Site thử nghiệm: chặn mọi công cụ tìm kiếm.
+# Khi muốn ra mắt công khai: xoá "Disallow: /" (để trống sau Disallow:) và xoá các thẻ noindex.
+User-agent: *
+Disallow: /

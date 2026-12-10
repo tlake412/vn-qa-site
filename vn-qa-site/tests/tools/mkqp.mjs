@@ -1,0 +1,10 @@
+import fs from "node:fs";
+process.env.DATABASE_URL = "postgres://fake";
+const { neon } = await import("@neondatabase/serverless");
+const sql = neon(); await sql.exec(fs.readFileSync("schema.sql", "utf8"));
+const qp = (await import("./netlify/functions/question-page.js")).default;
+const r = await sql`insert into questions (category,title,body,display_name,status) values ('Visa & pobyt','Thẻ cư trú sắp hết hạn, nộp gia hạn khi nào?','Thẻ của tôi hết hạn vào tháng 9. Tôi cần nộp hồ sơ gia hạn sớm nhất khi nào và cần những giấy tờ gì?','Ẩn danh','answered') returning id, title`;
+await sql`insert into answers (question_id, body, source_url, verified, verified_at) values (${r[0].id}, 'Bạn nên nộp hồ sơ gia hạn trước khi thẻ hết hạn. Thời gian cụ thể và danh sách giấy tờ: [CẦN XÁC MINH]. Hãy kiểm tra trên trang của Bộ Nội vụ.', 'https://www.mvcr.cz/', true, now())`;
+const { questionPath } = await import("./netlify/functions/lib/shared.js");
+const res = await qp(new Request("https://site.test" + questionPath(r[0].id, r[0].title)));
+fs.writeFileSync("../qp_snap.html", await res.text()); console.log(res.status, questionPath(r[0].id, r[0].title));
