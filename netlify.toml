@@ -1,0 +1,10 @@
+# The app lives in the vn-qa-site/ folder. Setting `base` makes Netlify run the
+# build from there and load vn-qa-site/netlify.toml, which holds the full
+# configuration (Node version, security headers, redirects, functions bundler).
+#
+# Plain static HTML/CSS/JS in public/ + Netlify Functions — no build step.
+# Dependencies are installed with npm from vn-qa-site/package-lock.json.
+[build]
+  base = "vn-qa-site"
+  publish = "public"              # relative to base -> vn-qa-site/public
+  functions = "netlify/functions" # relative to base -> vn-qa-site/netlify/functions
