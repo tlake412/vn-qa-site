@@ -1,0 +1,11 @@
+import fs from "node:fs";
+process.env.DATABASE_URL = "postgres://fake";
+const { neon } = await import("@neondatabase/serverless");
+const sql = neon(); await sql.exec(fs.readFileSync("schema.sql", "utf8"));
+const qpage = (await import("./netlify/functions/question-page.js")).default;
+const week = (await import("./netlify/functions/week-page.js")).default;
+const [{ id }] = await sql`insert into questions (category,title,body,status) values ('Vé máy bay','Vé đi Hà Nội mùa hè giá bao nhiêu?','Tôi muốn hỏi giá vé.','answered') returning id`;
+await sql`insert into answers (question_id, body, verified, source_url) values (${id}::bigint, 'Thông tin mẫu [CẦN XÁC MINH].', true, 'https://example.com/n')`;
+await sql`insert into questions (category,title,body,status) values ('Khác','Câu hỏi chưa có trả lời','Nội dung...','approved')`;
+fs.writeFileSync("../qp.html", await (await qpage(new Request("https://site.test/hoi-dap/" + id + "-ve-di-ha-noi-mua-he-gia-bao-nhieu"))).text());
+fs.writeFileSync("../wk.html", await (await week(new Request("https://site.test/tuan-nay"))).text());

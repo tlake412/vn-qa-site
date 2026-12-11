@@ -1,0 +1,37 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Bảo mật cơ bản cho mọi trang
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Robots-Tag = "noindex, nofollow"   # TEST: xoá dòng này khi ra mắt công khai
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+# Trang admin: không cho Google lập chỉ mục
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+# Địa chỉ gọn cho các trang tĩnh (không cần đuôi .html)
+[[redirects]]
+  from = "/thu-tuc"
+  to = "/thu-tuc.html"
+  status = 200
+
+[[redirects]]
+  from = "/cong-cu"
+  to = "/cong-cu.html"
+  status = 200
