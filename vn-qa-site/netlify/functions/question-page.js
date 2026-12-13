@@ -1,9 +1,8 @@
-// Công khai: GET /hoi-dap/123-tieu-de  → trang riêng của một câu hỏi ĐÃ TRẢ LỜI (để chia sẻ trên Facebook/Zalo).
-// Tạo HTML ở máy chủ vì Facebook/Zalo không chạy JavaScript khi tạo bản xem trước link.
+// Công khai: GET /hoi-dap/123-tieu-de → trang riêng cho một câu hỏi ĐÃ TRẢ LỜI (xem trước đẹp khi gửi qua Facebook/Zalo).
 // Không bao giờ đọc bảng question_contacts.
 import {
-  getSql, htmlResponse, esc, questionPath, SITE_NAME, LEGAL_LINE, pageShell, notFoundPage, shareBlock,
-  clientIp, hashIp, countEvents, recordEvent,
+  getSql, htmlResponse, esc, questionPath, SITE_NAME, LEGAL_LINE,
+  pageShell, notFoundPage, shareBlock, logError,
 } from "./lib/shared.js";
 
 function safeUrl(u) {
@@ -15,21 +14,7 @@ function safeUrl(u) {
   }
 }
 
-// Đếm lượt xem ẩn danh: chỉ một số nguyên trên câu hỏi. Mỗi người (băm IP, tự xoá sau 2 ngày) tính 1 lượt / 24 giờ / câu hỏi.
-// Bỏ qua robot. Lỗi đếm không bao giờ làm hỏng trang.
-const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|curl|wget/i;
-async function countView(sql, id, req, context) {
-  try {
-    if (BOT.test(req.headers.get("user-agent") || "")) return;
-    const ipHash = hashIp(clientIp(req, context));
-    const kind = "view:" + id;
-    if ((await countEvents(sql, kind, ipHash, 1440)) > 0) return;
-    await recordEvent(sql, kind, ipHash);
-    await sql`update questions set views = views + 1 where id = ${id}::bigint`;
-  } catch (err) { console.error(err); }
-}
-
-export default async (req, context) => {
+export default async (req) => {
   try {
     const url = new URL(req.url);
     const m = /^\/hoi-dap\/(\d{1,12})(?:-[^/]*)?\/?$/.exec(url.pathname);
@@ -52,12 +37,11 @@ export default async (req, context) => {
     const answers = typeof q.answers === "string" ? JSON.parse(q.answers) : q.answers;
     if (!answers.length) return notFoundPage();
 
-    // Link chuẩn: nếu phần tiêu đề trong URL sai/cũ thì chuyển hướng về link đúng
     const canonical = questionPath(q.id, q.title);
     if (url.pathname !== canonical) {
       return new Response(null, { status: 301, headers: { location: canonical, "cache-control": "public, max-age=300" } });
     }
-    await countView(sql, q.id, req, context);
+
     const abs = url.origin + canonical;
     const date = new Date(q.created_at).toLocaleDateString("vi-VN", { timeZone: "Europe/Prague" });
     const desc = answers[0].body.replace(/\s+/g, " ").slice(0, 160);
@@ -89,7 +73,7 @@ export default async (req, context) => {
   <h1>${esc(q.title)}</h1>
   <p class="text">${esc(q.body)}</p>
   <p class="by">— ${esc(q.display_name)}</p>
-  ${answerHtml}
+  <div class="post-thread">${answerHtml}</div>
 </article>
 ${shareBlock(abs)}
 <p class="more"><a class="btn btn-red" href="/#hoi">Gửi câu hỏi của bạn</a></p>
@@ -99,7 +83,7 @@ ${shareBlock(abs)}
       "cache-control": "public, max-age=60",
     });
   } catch (err) {
-    console.error(err);
+    logError("question-page", err);
     return htmlResponse(pageShell({ title: "Lỗi", body: '<main class="wrap"><section><p class="status-line">Có lỗi xảy ra. Vui lòng thử lại sau.</p></section></main>' }), 500, { "cache-control": "no-store" });
   }
 };

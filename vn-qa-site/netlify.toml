@@ -3,12 +3,12 @@
   functions = "netlify/functions"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
 
 [functions]
   node_bundler = "esbuild"
 
-# Bảo mật cơ bản cho mọi trang
+# Bảo mật cơ bản cho mọi trang tĩnh
 [[headers]]
   for = "/*"
   [headers.values]
@@ -18,20 +18,15 @@
     X-Robots-Tag = "noindex, nofollow"   # TEST: xoá dòng này khi ra mắt công khai
     Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
-# Trang admin: không cho Google lập chỉ mục
+# Trang admin: luôn ẩn khỏi Google và không lưu đệm
 [[headers]]
   for = "/admin*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
-# Địa chỉ gọn cho các trang tĩnh (không cần đuôi .html)
+# Địa chỉ gọn cho trang quản trị
 [[redirects]]
-  from = "/thu-tuc"
-  to = "/thu-tuc.html"
-  status = 200
-
-[[redirects]]
-  from = "/cong-cu"
-  to = "/cong-cu.html"
+  from = "/admin"
+  to = "/admin.html"
   status = 200

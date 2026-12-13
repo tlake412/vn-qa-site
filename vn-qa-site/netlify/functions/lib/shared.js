@@ -1,15 +1,64 @@
-// Mã dùng chung cho các Netlify Function.
+// Mã dùng chung cho các Netlify Function (v1 gọn sạch).
 // DATABASE_URL chỉ được đọc ở đây (phía máy chủ), không bao giờ gửi cho trình duyệt.
 import { neon } from "@neondatabase/serverless";
 import crypto from "node:crypto";
 
-export const CATEGORIES = ["Visa & pobyt", "Thuế & EET", "Tài chính", "Vé máy bay", "Khác"];
+// Nguồn duy nhất cho danh sách chủ đề (trình duyệt tự đọc từ API).
+export const CATEGORIES = [
+  "Visa & pobyt",
+  "Thuế & EET",
+  "OSSZ & VZP",
+  "Tài chính",
+  "Vay & nợ",
+  "Vé máy bay",
+  "Hồ sơ visa khó",
+  "Dịch thuật",
+  "Bác sĩ & y tế",
+  "Khác",
+];
 export const ANON = "Ẩn danh";
 
+function coded(appCode, message) {
+  return Object.assign(new Error(message), { appCode });
+}
+
+// Làm sạch chuỗi kết nối: bỏ khoảng trắng, dấu nháy, tiền tố "psql" nếu lỡ dán cả lệnh.
+export function normalizeDbUrl(raw) {
+  if (!raw || !String(raw).trim()) throw coded("ENV_DB_URL_MISSING", "DATABASE_URL chưa được cài đặt trong Netlify.");
+  const m = /postgres(?:ql)?:\/\/[^\s'"]+/i.exec(String(raw));
+  if (!m) throw coded("ENV_DB_URL_FORMAT", "DATABASE_URL phải bắt đầu bằng postgresql://.");
+  return m[0];
+}
+
 export function getSql() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL chưa được cài đặt trong Netlify.");
-  return neon(url);
+  return neon(normalizeDbUrl(process.env.DATABASE_URL));
+}
+
+// Mã lỗi ngắn, an toàn để trả về trình duyệt: không chứa bí mật hay thông báo lỗi gốc.
+export function errorCode(err) {
+  if (err?.appCode) return err.appCode;
+  const c = String(err?.code ?? err?.sourceError?.code ?? "");
+  if (/^[0-9A-Z]{5}$/.test(c) && /\d/.test(c)) return "DB_" + c;
+  if (/^(ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|UND_ERR_[A-Z_]+)$/.test(c)) return "NET_" + c;
+  const m = String(err?.message ?? "");
+  if (/password authentication failed/i.test(m)) return "DB_28P01";
+  if (/fetch failed|Error connecting to database/i.test(m)) return "NET_CONNECT";
+  return "ERR_UNKNOWN";
+}
+
+function scrub(text) {
+  let s = String(text ?? "").slice(0, 300).replace(/postgres(?:ql)?:\/\/\S+/gi, "[url]");
+  const secrets = [process.env.ADMIN_PASSWORD, process.env.DATABASE_URL];
+  try {
+    const u = new URL(normalizeDbUrl(process.env.DATABASE_URL));
+    secrets.push(decodeURIComponent(u.password), u.password, u.username, u.hostname);
+  } catch { /* bỏ qua nếu chuỗi kết nối chưa hợp lệ */ }
+  for (const x of secrets) if (x && String(x).length >= 4) s = s.split(String(x)).join("[hidden]");
+  return s;
+}
+
+export function logError(where, err) {
+  console.error(JSON.stringify({ where, code: errorCode(err), name: String(err?.name ?? "").slice(0, 60), message: scrub(err?.message) }));
 }
 
 export function json(data, status = 200, extraHeaders = {}) {
@@ -23,7 +72,6 @@ export function fail(message, status = 400) {
   return json({ error: message }, status);
 }
 
-// Chỉ chấp nhận yêu cầu từ chính trang web này (chống gửi tự động từ nơi khác)
 export function sameOrigin(req) {
   const origin = req.headers.get("origin");
   if (!origin) return true;
@@ -55,7 +103,7 @@ export function clientIp(req, context) {
   );
 }
 
-// Lưu mã băm (không lưu IP thật) để giới hạn tốc độ
+// Chỉ lưu mã băm một chiều (không lưu IP thật)
 export function hashIp(ip) {
   return crypto.createHash("sha256").update(ip + "|" + process.env.DATABASE_URL).digest("hex");
 }
@@ -73,13 +121,12 @@ export async function recordEvent(sql, kind, ipHash) {
   await sql`delete from rate_events where created_at < now() - interval '2 days'`;
 }
 
-function clean(s) {
+export function clean(s) {
   return String(s ?? "")
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .trim();
 }
 
-// Kiểm tra các trường của câu hỏi (dùng cho cả người dùng lẫn admin)
 export function validateQuestion(input) {
   const category = clean(input.category);
   const title = clean(input.title).replace(/\s+/g, " ");
@@ -93,7 +140,6 @@ export function validateQuestion(input) {
   return { value: { category, title, body, display_name } };
 }
 
-// Link nguồn: chỉ cho phép http/https (chặn javascript: ...). Trả về null nếu để trống.
 function cleanUrl(raw) {
   const rawUrl = clean(raw);
   if (!rawUrl) return { url: null };
@@ -115,37 +161,22 @@ export function validateAnswer(input) {
   return { value: { body, source_url: u.url, verified } };
 }
 
-// "Hạn quan trọng": tiêu đề, ngày (YYYY-MM-DD), ghi chú ngắn, link nguồn
-export function validateDeadline(input) {
-  const title = clean(input.title).replace(/\s+/g, " ");
-  const note = clean(input.note);
-  const date = clean(input.due_date);
-  if (title.length < 3 || title.length > 120) return { error: "Tiêu đề cần từ 3 đến 120 ký tự." };
-  if (note.length > 300) return { error: "Ghi chú tối đa 300 ký tự." };
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + "T00:00:00Z") : null;
-  if (!d || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== date) return { error: "Ngày không hợp lệ." };
-  const u = cleanUrl(input.source_url);
-  if (u.error) return { error: u.error };
-  return { value: { title, due_date: date, note: note || null, source_url: u.url } };
-}
-
-// Đường dẫn đẹp cho từng câu hỏi: /hoi-dap/123-gia-han-the-cu-tru
 export function slugify(title) {
   return String(title)
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d").replace(/Đ/g, "d")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
 }
+
 export function questionPath(id, title) {
   const slug = slugify(title);
   return "/hoi-dap/" + id + (slug ? "-" + slug : "");
 }
 
-// ---- Trang HTML do máy chủ tạo (header của netlify.toml không áp dụng cho Function, nên đặt ở đây) ----
+// ---- Trang HTML do máy chủ tạo (/hoi-dap/*) ----
 export const SITE_NAME = "[TÊN THƯƠNG HIỆU]";
 export const LEGAL_LINE = "Luật, phí và hạn nộp vui lòng kiểm tra lại với văn phòng.";
 export const FOOTER_LINE = "Thông tin mang tính tham khảo, không phải tư vấn pháp lý hay thuế cá nhân. Luật, phí và hạn nộp vui lòng kiểm tra lại với văn phòng.";
-// Site thử nghiệm: noindex. Khi ra mắt: đặt biến môi trường SITE_INDEXING=on trong Netlify (xem SETUP.md).
 export const indexingOn = () => process.env.SITE_INDEXING === "on";
 
 export function esc(s) {
@@ -166,8 +197,7 @@ export function htmlResponse(html, status = 200, extra = {}) {
   return new Response(html, { status, headers });
 }
 
-// Khung trang HTML dùng chung cho các trang tạo ở máy chủ
-export function pageShell({ title, head = "", body, share = false, script = "" }) {
+export function pageShell({ title, head = "", body, share = false }) {
   const robots = indexingOn() ? "" : '<meta name="robots" content="noindex, nofollow">\n';
   return `<!DOCTYPE html>
 <html lang="vi">
@@ -178,7 +208,7 @@ export function pageShell({ title, head = "", body, share = false, script = "" }
 ${robots}${head}<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div class="topbar"><div class="wrap"><span class="star">★</span> <a class="brand" href="/">${esc(SITE_NAME)}</a></div></div>
+<header class="topbar"><div class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true">★</span><span>${esc(SITE_NAME)}</span></a></div></header>
 ${body}
 <footer>
   <div class="wrap">
@@ -186,7 +216,7 @@ ${body}
     <p><a href="/privacy.html">Chính sách quyền riêng tư</a></p>
   </div>
 </footer>
-${share ? '<script src="/share.js" defer></script>\n' : ""}${script ? `<script src="${esc(script)}" defer></script>\n` : ""}</body>
+${share ? '<script src="/share.js" defer></script>\n' : ""}</body>
 </html>`;
 }
 
@@ -200,11 +230,9 @@ export function notFoundPage() {
   return htmlResponse(html, 404, { "cache-control": "no-store" });
 }
 
-// Nút chia sẻ: Facebook (link), Zalo/ứng dụng khác (bảng chia sẻ của điện thoại), sao chép link.
-// Không dùng script của bên thứ ba (nhanh hơn, không theo dõi người dùng).
 export function shareBlock(absUrl) {
   return `<div class="share">
-  <p class="share-title">Chia sẻ trang này:</p>
+  <p class="share-title">Chia sẻ câu hỏi này:</p>
   <div class="share-actions">
     <a class="btn btn-small btn-fb" href="https://www.facebook.com/sharer/sharer.php?u=${esc(encodeURIComponent(absUrl))}" target="_blank" rel="noopener noreferrer">Facebook</a>
     <button class="btn btn-small btn-zalo" type="button" data-share="native" data-url="${esc(absUrl)}">Zalo / ứng dụng khác</button>
@@ -213,43 +241,3 @@ export function shareBlock(absUrl) {
   <p class="share-msg" role="status" aria-live="polite"></p>
 </div>`;
 }
-
-function validYmd(s) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const d = new Date(s + "T00:00:00Z");
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
-}
-
-// Yêu cầu báo giá vé: tuyến, ngày, số hành khách, Zalo. KHÔNG thu tên/hộ chiếu (tối thiểu dữ liệu).
-export function validateQuote(input, today) {
-  const origin = clean(input.origin).replace(/\s+/g, " ");
-  const destination = clean(input.destination).replace(/\s+/g, " ");
-  const zalo = clean(input.zalo).replace(/\s+/g, " ");
-  const depart = clean(input.depart_date);
-  const ret = clean(input.return_date);
-  const adults = Number(input.adults);
-  const children = input.children === "" || input.children == null ? 0 : Number(input.children);
-
-  if (origin.length < 2 || origin.length > 60) return { error: "Vui lòng nhập nơi đi (2–60 ký tự)." };
-  if (destination.length < 2 || destination.length > 60) return { error: "Vui lòng nhập nơi đến (2–60 ký tự)." };
-  if (!validYmd(depart)) return { error: "Ngày đi không hợp lệ." };
-  if (depart < today) return { error: "Ngày đi không được ở quá khứ." };
-  if (depart > addDays(today, 540)) return { error: "Ngày đi quá xa (tối đa khoảng 18 tháng)." };
-  if (ret && !validYmd(ret)) return { error: "Ngày về không hợp lệ." };
-  if (ret && ret < depart) return { error: "Ngày về phải sau ngày đi." };
-  if (ret && ret > addDays(depart, 540)) return { error: "Ngày về quá xa." };
-  if (!Number.isInteger(adults) || adults < 1 || adults > 9) return { error: "Số người lớn từ 1 đến 9." };
-  if (!Number.isInteger(children) || children < 0 || children > 8) return { error: "Số trẻ em từ 0 đến 8." };
-  if (zalo.length < 3 || zalo.length > 100) return { error: "Vui lòng nhập Zalo (số điện thoại hoặc tên Zalo)." };
-  return { value: { origin, destination, depart_date: depart, return_date: ret || null, adults, children, zalo } };
-}
-
-// Ngày hôm nay theo giờ Séc (YYYY-MM-DD)
-export const pragueToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
-export function addDays(ymd, n) {
-  const d = new Date(ymd + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
-export { clean };

@@ -1,8 +1,8 @@
-// Công khai: GET  /api/questions  → danh sách câu hỏi đã duyệt (kèm câu trả lời)
-//            POST /api/questions  → gửi câu hỏi mới (luôn lưu ở trạng thái "pending")
+// Công khai: GET  /api/questions → danh sách câu hỏi đã duyệt (kèm câu trả lời + danh sách chủ đề)
+//            POST /api/questions → gửi câu hỏi mới (luôn lưu ở trạng thái "pending")
 import {
   CATEGORIES, getSql, json, fail, sameOrigin, readJson,
-  clientIp, hashIp, countEvents, recordEvent, validateQuestion, clean, questionPath,
+  clientIp, hashIp, countEvents, recordEvent, validateQuestion, clean, questionPath, logError, errorCode,
 } from "./lib/shared.js";
 
 const PAGE_SIZE = 10;
@@ -15,8 +15,9 @@ export default async (req, context) => {
     if (req.method === "POST") return await createQuestion(req, context);
     return fail("Phương thức không được hỗ trợ.", 405);
   } catch (err) {
-    console.error(err);
-    return fail(err.status ? err.message : "Có lỗi xảy ra. Vui lòng thử lại sau.", err.status || 500);
+    if (err.status) return fail(err.message, err.status);
+    logError("questions " + req.method, err);
+    return json({ error: "Có lỗi xảy ra. Vui lòng thử lại sau.", code: errorCode(err) }, 500);
   }
 };
 
@@ -28,8 +29,7 @@ async function listPublic(req) {
   const term = (url.searchParams.get("q") || "").replace(/\s+/g, " ").trim().slice(0, 80);
 
   const sql = getSql();
-  // Chỉ lấy câu hỏi đã duyệt. KHÔNG bao giờ join bảng question_contacts ở đây.
-  // Tìm kiếm: mọi từ gõ vào phải xuất hiện (không phân biệt dấu/hoa thường) trong tiêu đề, nội dung hoặc câu trả lời.
+  // Chỉ lấy câu hỏi đã duyệt. KHÔNG bao giờ join bảng question_contacts.
   const rows = await sql`
     with base as (
       select q.id, q.created_at, q.category, q.title, q.body, q.display_name, q.status,
@@ -59,28 +59,25 @@ async function listPublic(req) {
   const items = rows.slice(0, PAGE_SIZE).map(({ status, ...r }) => ({
     ...r,
     answers: typeof r.answers === "string" ? JSON.parse(r.answers) : r.answers,
-    // Chỉ câu hỏi đã trả lời mới có trang riêng
     url: status === "answered" ? questionPath(r.id, r.title) : null,
   }));
-  return json({ items, hasMore });
+  return json({ categories: CATEGORIES, items, hasMore });
 }
 
 async function createQuestion(req, context) {
   if (!sameOrigin(req)) return fail("Yêu cầu không hợp lệ.", 403);
   const input = await readJson(req);
 
-  // Bẫy spam: ô "website" bị ẩn, người thật không điền. Bot điền → giả vờ thành công.
+  // Bẫy spam: ô "website" bị ẩn; bot điền → giả vờ thành công.
   if (clean(input.website) !== "") return json({ ok: true });
-
   if (input.consent !== true) return fail("Bạn cần đồng ý về việc xử lý dữ liệu cá nhân để gửi câu hỏi.");
 
   const v = validateQuestion(input);
   if (v.error) return fail(v.error);
 
-  const contact = clean(input.contact).slice(0, 200);
-  if (clean(input.contact).length > 200) return fail("Thông tin liên lạc tối đa 200 ký tự.");
+  const rawContact = clean(input.contact);
+  if (rawContact.length > 200) return fail("Thông tin liên lạc tối đa 200 ký tự.");
 
-  // Chống link rác
   const links = (v.value.title + " " + v.value.body).match(/https?:\/\/|www\./gi) || [];
   if (links.length > 2) return fail("Vui lòng không dán nhiều đường link vào câu hỏi.");
 
@@ -93,7 +90,6 @@ async function createQuestion(req, context) {
   await recordEvent(sql, "ask", ipHash);
 
   const { category, title, body, display_name } = v.value;
-  // Một lệnh duy nhất: lưu câu hỏi (pending) + lưu liên lạc ở bảng riêng (nếu có)
   await sql`
     with q as (
       insert into questions (category, title, body, display_name, status)
@@ -101,7 +97,7 @@ async function createQuestion(req, context) {
       returning id
     )
     insert into question_contacts (question_id, contact)
-    select id, ${contact}::text from q where ${contact}::text <> ''`;
+    select id, ${rawContact}::text from q where ${rawContact}::text <> ''`;
 
   return json({ ok: true });
 }
