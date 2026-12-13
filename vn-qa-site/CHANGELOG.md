@@ -2,6 +2,16 @@
 
 Rule: whenever `schema.sql` changes, paste the whole file into Neon SQL Editor again (safe to re-run).
 
+## Residence-card renewal date calculator (`/tinh-ngay-gia-han`, 2026-12-13; nothing deployed)
+
+- Added static browser-only page `public/tinh-ngay-gia-han.html` + `public/renewal-calc.js` + `public/tinh-ngay-gia-han.js` (Czech `dd.mm.yyyy` input, UTC Date math for 120-day window across month ends & leap years, green/orange/red status, OAMP/Ateka note, Ateka Zalo button, zero data stored or sent).
+- Added `/tinh-ngay-gia-han` redirect in `netlify.toml` and navigation/hero link in `public/index.html`.
+- Added unit test suite `tests/server/test-renewal.mjs` wired into `tests/run-all.sh`.
+
+## Brand name set to "Gốc Việt Séc" (2026-12-13; nothing deployed)
+
+- Replaced `[TÊN THƯƠNG HIỆU]` with **Gốc Việt Séc** (tagline: *Hỏi đáp & Dịch vụ tổng hợp tại Séc*) in `public/index.html`, `public/admin.html`, `public/privacy.html`, and `netlify/functions/lib/shared.js`. No database change.
+
 ## Ruthless v1 simplification + live submit/admin fixes (2026-12-12; nothing deployed)
 
 - **Simplified to core v1 Q&A + Admin** (full previous 81-file version archived safely in backup before cleanup):

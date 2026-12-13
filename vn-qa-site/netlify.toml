@@ -25,8 +25,13 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
-# Địa chỉ gọn cho trang quản trị
+# Địa chỉ gọn cho các trang tĩnh
 [[redirects]]
   from = "/admin"
   to = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/tinh-ngay-gia-han"
+  to = "/tinh-ngay-gia-han.html"
   status = 200

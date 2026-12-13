@@ -30,9 +30,9 @@ a{color:var(--red-dark)}
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:var(--ink);text-decoration:none;font-weight:700;font-size:1.05rem}
 .mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--red);color:var(--gold);font-size:1.05rem}
 .star{color:var(--red)}
-.nav{display:flex;gap:6px}
+.nav{display:flex;flex-wrap:wrap;gap:4px 6px}
 .nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 12px;color:var(--ink);font-weight:700;font-size:.98rem;text-decoration:none;border-radius:10px}
-.nav a:hover{background:var(--gold-soft)}
+.nav a:hover,.nav a[aria-current="page"]{background:var(--gold-soft)}
 
 /* Mở đầu gọn */
 .hero{background:var(--surface);padding:28px 0 32px;border-bottom:1px solid var(--line)}
@@ -164,6 +164,25 @@ footer a{color:var(--gold)}
 .subform label{margin-top:12px;font-size:.95rem}
 .check{display:flex;gap:10px;align-items:center;font-weight:700}
 .check input{width:24px;height:24px;accent-color:var(--red)}
+
+/* Trang tính ngày gia hạn thẻ cư trú */
+.calc-page{padding:24px 0 44px}
+.calc-page .back{margin:0 0 10px}
+.calc-page h1{font-size:1.65rem;max-width:640px;margin:0 0 12px}
+.calc-page .form-card{background:var(--surface)}
+.calc-result{max-width:640px;margin:20px 0 0;padding:20px}
+.calc-status{margin:0 0 16px;padding:12px 16px;border-radius:10px;font-weight:700;border-left:6px solid}
+.calc-status.status-open{background:#e6f6e6;color:#145214;border-color:var(--green)}
+.calc-status.status-early{background:#fff4df;color:#7a4100;border-color:#d47700}
+.calc-status.status-expired{background:#fde8e8;color:var(--red-dark);border-color:var(--red)}
+.calc-rows{margin:0;display:grid;gap:12px}
+.calc-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.calc-row dt{color:var(--muted);font-weight:700}
+.calc-row dd{margin:0;font-weight:700;font-size:1.15rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.calc-countdown{margin:16px 0 0;font-weight:700;color:var(--ink)}
+.calc-footer-box{max-width:640px;margin:20px 0 0}
+.calc-note{margin:0 0 14px;padding:12px 16px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;font-size:.95rem;color:var(--ink)}
+.calc-zalo{margin:0}
 
 @media (min-width:720px){
   body{font-size:19px}

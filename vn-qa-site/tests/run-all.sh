@@ -6,7 +6,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(dirname "$HERE")"
 export TEST_TMP="${TEST_TMP:-/tmp/vn-qa-tests}"
 W="$TEST_TMP/work"
 rm -rf "$W"; mkdir -p "$W"
-cp -r "$ROOT/netlify" "$W/"; cp "$ROOT/schema.sql" "$W/"
+cp -r "$ROOT/netlify" "$W/"; cp -r "$ROOT/public" "$W/"; cp "$ROOT/schema.sql" "$W/"
 echo '{"name":"vn-qa-test-work","type":"module"}' > "$W/package.json"
 (cd "$W" && npm install --no-save --no-audit --no-fund @electric-sql/pglite >/dev/null 2>&1) || { echo "Không cài được @electric-sql/pglite"; exit 2; }
 mkdir -p "$W/node_modules/@neondatabase/serverless"
@@ -15,7 +15,7 @@ echo '{"name":"@neondatabase/serverless","type":"module","main":"index.js"}' > "
 cp "$HERE"/server/*.mjs "$W/"
 
 FAIL=0; PASS=0
-for t in test-core test-health; do
+for t in test-core test-health test-renewal; do
   out="$(cd "$W" && timeout 180 node "$t.mjs" 2>&1)"; code=$?
   if [ $code -eq 0 ] && echo "$out" | tail -1 | grep -q "PASSED"; then PASS=$((PASS+1)); echo "ok    server  $t: $(echo "$out" | tail -1)"
   else FAIL=$((FAIL+1)); echo "FAIL  server  $t"; echo "$out" | tail -8; fi
