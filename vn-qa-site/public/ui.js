@@ -1,5 +1,5 @@
 "use strict";
-// Gốc Việt Séc – Bé Sen (inline SVG, 3 tư thế: wave / think / happy), hiệu ứng cuộn và thanh nút di động.
+// Góc Việt Séc – Bé Sen (inline SVG, 3 tư thế: wave / think / happy), hiệu ứng cuộn và thanh nút di động.
 // Không dùng innerHTML, không gắn style inline (tuân thủ CSP chặt), không lưu dữ liệu cá nhân.
 (function (root) {
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -134,15 +134,5 @@
     }
   }
 
-  // Thanh hành động cố định dưới màn hình di động: ẩn khi cuộn xuống, hiện lại khi cuộn lên
-  var mobileBar = document.querySelector(".mobile-bar");
-  if (mobileBar && !reduceMotion) {
-    var lastY = window.scrollY || 0;
-    window.addEventListener("scroll", function () {
-      var y = window.scrollY || 0;
-      if (y > 140 && y > lastY + 8) mobileBar.classList.add("is-hidden");
-      else if (y < lastY - 6 || y < 80) mobileBar.classList.remove("is-hidden");
-      lastY = y;
-    }, { passive: true });
-  }
+  // Thanh dưới màn hình giữ nguyên vị trí để nút "Gửi câu hỏi" không biến mất khi cuộn.
 })(typeof globalThis !== "undefined" ? globalThis : window);

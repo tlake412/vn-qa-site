@@ -119,9 +119,6 @@
       ? "Chưa tìm thấy câu hỏi nào khớp với “" + state.q + "”. Anh/chị thử gõ từ ngắn hơn hoặc gửi câu hỏi mới ngay bên dưới nhé."
       : "Chưa có câu hỏi nào trong mục này. Anh/chị cứ mạnh dạn gửi câu hỏi đầu tiên, Ateka đọc và trả lời sớm nhé!";
     var box = h("div", { class: "empty-card" });
-    if (window.GVS && window.GVS.makeSen) {
-      box.appendChild(h("span", { class: "sen-slot" }, window.GVS.makeSen("happy", "sen-sm")));
-    }
     var body = h("div", { class: "empty-body" }, h("p", { text: text }));
     var row = h("div", { class: "actions" }, h("a", { class: "btn btn-small btn-red", href: "#hoi", text: "Gửi câu hỏi ngay" }));
     if (state.q || state.category) {

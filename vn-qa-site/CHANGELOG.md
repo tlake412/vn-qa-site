@@ -2,6 +2,14 @@
 
 Rule: whenever `schema.sql` changes, paste the whole file into Neon SQL Editor again (safe to re-run).
 
+## Calmer reading redesign, name is now "Góc Việt Séc" (2026-12-14)
+
+- **Name:** visible titles, headers, meta tags, Open Graph text, footer and the preview image now say **Góc Việt Séc** (a corner, a meeting place). The email `gocvietsec@gmail.com`, the domain and the line "Vận hành bởi Ateka" are unchanged. The operator line in the privacy page is still "Tuan Nguyen – Ateka, IČO 08415277, Bezejmenná 2884/1, 350 02 Cheb, gocvietsec@gmail.com", with only the site name updated. Share pages built by Netlify Functions still use the name in `netlify/functions` (that folder was not edited).
+- **Look (`public/style.css` and the static pages):** off-white background `#FAF8F4`, near-black text `#1F1F1F`, one deep red `#7F1D2A`. Pastel stickers, the lotus mascot, gold squiggles and the bright Zalo blue button are gone. Body text is at least 18px with line-height 1.6. Buttons and links are at least 48px tall and use words, not an icon alone.
+- **Phone homepage:** "Tìm câu trả lời" and "Gửi câu hỏi" sit in the first screen. The document page is linked from the homepage and still says the list is "Sắp có". No document rows were added.
+- **Words:** headings and the older calculator and procedure pages address the reader as "anh/chị".
+- **Dates:** the residence-card calculator lists "Hôm nay", "Mở đợt" and "Hạn chót" in large type. Warning paragraphs on the estimate and procedure pages read down the page instead of side by side.
+
 ## Health-check fixes (2026-12-14)
 
 - **Privacy (`public/privacy.html`):** removed the public draft note ("Bản nháp – cần kiểm tra pháp lý"). The page now addresses the reader as "anh/chị". The operator line stays "Tuan Nguyen – Ateka, IČO 08415277, Bezejmenná 2884/1, 350 02 Cheb, gocvietsec@gmail.com".

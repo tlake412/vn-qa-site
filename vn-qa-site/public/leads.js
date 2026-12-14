@@ -42,7 +42,7 @@
       }
       inputs[f.key] = el; form.appendChild(el);
     });
-    form.appendChild(h("label", { for: "lf_contact", text: "Zalo hoặc số điện thoại của bạn" }));
+    form.appendChild(h("label", { for: "lf_contact", text: "Zalo hoặc số điện thoại của anh/chị" }));
     var contact = h("input", { type: "text", id: "lf_contact", maxlength: "100", autocomplete: "off", placeholder: "Số điện thoại hoặc tên Zalo" });
     form.appendChild(contact);
     form.appendChild(h("div", { class: "hint", text: "🔒 Chỉ quản trị viên thấy, không bao giờ hiển thị trên website." }));
@@ -51,7 +51,7 @@
     var consent = h("input", { type: "checkbox", id: "lf_consent" });
     form.appendChild(h("div", { class: "consent" }, consent,
       h("label", { for: "lf_consent" },
-        h("span", { text: "Tôi đồng ý cho [TÊN THƯƠNG HIỆU] lưu các lựa chọn trên và Zalo/số điện thoại của tôi để liên hệ tư vấn, trong 12 tháng, theo GDPR. Xem " }),
+        h("span", { text: "Tôi đồng ý cho Góc Việt Séc lưu các lựa chọn trên và Zalo/số điện thoại của tôi để liên hệ tư vấn, trong 12 tháng, theo GDPR. Xem " }),
         h("a", { href: "/privacy.html", target: "_blank", rel: "noopener", text: "Chính sách quyền riêng tư" }), h("span", { text: "." }))));
     form.appendChild(h("p", { class: "legal", text: "Luật, phí và hạn nộp vui lòng kiểm tra lại với văn phòng." }));
     var btn = h("button", { class: "btn btn-red", type: "submit", text: "Gửi yêu cầu" });
@@ -68,12 +68,12 @@
         if (!body[f.key].trim()) return say("err", "Vui lòng chọn/nhập: " + f.label + ".");
       }
       if (contact.value.trim().length < 3) return say("err", "Vui lòng nhập Zalo hoặc số điện thoại.");
-      if (!consent.checked) return say("err", "Bạn cần tick đồng ý về việc xử lý dữ liệu cá nhân.");
+      if (!consent.checked) return say("err", "Anh/chị cần đánh dấu đồng ý về việc xử lý dữ liệu cá nhân.");
       btn.disabled = true; btn.textContent = "Đang gửi…";
       fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (res) {
-          if (res.ok) { form.reset(); say("ok", "Cảm ơn bạn! Chúng tôi đã nhận yêu cầu và sẽ liên hệ qua Zalo/điện thoại."); }
+          if (res.ok) { form.reset(); say("ok", "Cảm ơn anh/chị! Chúng tôi đã nhận yêu cầu và sẽ liên hệ qua Zalo hoặc điện thoại."); }
           else say("err", res.d.error || "Gửi chưa được. Vui lòng thử lại.");
         })
         .catch(function () { say("err", "Gửi chưa được. Vui lòng kiểm tra mạng và thử lại."); })

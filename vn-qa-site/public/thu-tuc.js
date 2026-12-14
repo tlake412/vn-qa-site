@@ -3,7 +3,7 @@
 (function () {
   var TBD = " [CẦN XÁC MINH]";
   var GUIDES = [
-    { id: "moi", title: "Mời bố mẹ / người thân từ Việt Nam", form: "/#dich-vu-visa", formLabel: "Gửi yêu cầu tư vấn visa & mời người thân",
+    { id: "moi", title: "Mời bố mẹ / người thân từ Việt Nam", form: "/#hoi", formLabel: "Gửi yêu cầu tư vấn visa & mời người thân",
       groups: [
         { name: "🇨🇿 Chuẩn bị ở Séc", steps: [
           { id: "cz1", t: "Xác định loại visa phù hợp (thăm thân, đoàn tụ…)", n: "Loại visa, thời gian lưu trú tối đa:" + TBD },
@@ -20,7 +20,7 @@
           { id: "fl1", t: "Đặt vé khi đã rõ kế hoạch visa", n: "Cần xác nhận visa trước khi mua vé hay không:" + TBD }
         ] }
       ] },
-    { id: "osvc", title: "OSVČ: thuế, VZP và ČSSZ", form: "/#dich-vu-tax", formLabel: "Gửi yêu cầu tư vấn thuế & VZP",
+    { id: "osvc", title: "OSVČ: thuế, VZP và ČSSZ", form: "/#hoi", formLabel: "Gửi yêu cầu tư vấn thuế & VZP",
       groups: [
         { name: "Khi bắt đầu làm OSVČ", steps: [
           { id: "o1", t: "Đăng ký ở živnostenský úřad", n: "Giấy tờ, lệ phí:" + TBD },
@@ -39,10 +39,10 @@
           { id: "y4", t: "Chọn chế độ: paušální daň, chi phí khoán 60/40 hay chi phí thực tế", n: "Điều kiện từng chế độ. Thử ở /cong-cu:" + TBD }
         ] }
       ] },
-    { id: "nha", title: "Mua nhà ở Séc (người Việt)", form: "/#dich-vu-property", formLabel: "Gửi yêu cầu tư vấn nhà đất & vay",
+    { id: "nha", title: "Mua nhà ở Séc (người Việt)", form: "/#hoi", formLabel: "Gửi yêu cầu tư vấn nhà đất & vay",
       groups: [
         { name: "Trước khi tìm nhà", steps: [
-          { id: "p1", t: "Kiểm tra quyền mua bất động sản với tình trạng cư trú của bạn", n: "Quy định cho công dân ngoài EU:" + TBD },
+          { id: "p1", t: "Kiểm tra quyền mua bất động sản với tình trạng cư trú của anh/chị", n: "Quy định cho công dân ngoài EU:" + TBD },
           { id: "p2", t: "Tính ngân sách: vốn tự có, thuế, phí môi giới, luật sư", n: "Các loại thuế và phí:" + TBD },
           { id: "p3", t: "Hỏi ngân hàng về khả năng vay (hypotéka)", n: "Điều kiện cho người nước ngoài, LTV, giấy tờ:" + TBD }
         ] },

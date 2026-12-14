@@ -13,7 +13,7 @@
     if ($("p_title").value.trim().length < 5) return say("err", "Tiêu đề cần ít nhất 5 ký tự.");
     if ($("p_body").value.trim().length < 10) return say("err", "Nội dung cần ít nhất 10 ký tự.");
     if ($("p_contact").value.trim().length < 3) return say("err", "Vui lòng nhập Zalo hoặc số điện thoại.");
-    if (!$("p_consent").checked) return say("err", "Bạn cần tick đồng ý hiển thị liên hệ và xử lý dữ liệu.");
+    if (!$("p_consent").checked) return say("err", "Anh/chị cần đánh dấu đồng ý hiển thị liên hệ và xử lý dữ liệu.");
     btn.disabled = true; btn.textContent = "Đang gửi…";
     fetch("/api/listing", {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -24,7 +24,7 @@
       })
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        if (res.ok) { form.reset(); say("ok", "Cảm ơn bạn! Tin đã được gửi và sẽ hiển thị sau khi chúng tôi duyệt."); }
+        if (res.ok) { form.reset(); say("ok", "Cảm ơn anh/chị! Tin đã được gửi và sẽ hiển thị sau khi chúng tôi duyệt."); }
         else say("err", res.d.error || "Gửi chưa được. Vui lòng thử lại.");
       })
       .catch(function () { say("err", "Gửi chưa được. Vui lòng kiểm tra mạng và thử lại."); })
