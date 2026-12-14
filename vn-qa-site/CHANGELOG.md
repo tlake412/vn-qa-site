@@ -2,6 +2,17 @@
 
 Rule: whenever `schema.sql` changes, paste the whole file into Neon SQL Editor again (safe to re-run).
 
+## "Phố Việt Giấy Cắt" reimagination (Phases 1–4, 2026-12-14; nothing deployed)
+
+- **Design system & mascot (`public/style.css`, `public/ui.js`):** rice-paper grain background (`#FBF6EC`), ink-outlined (`1.5px solid #2A2723`) pastel sticker cards with solid offset shadows (`--sh-sticker`), original inline-SVG lotus-bud mascot **Bé Sen** in 3 poses (`wave`, `think`, `happy`), hand-drawn gold squiggle underlines, self-drawing dotted step connectors, squishy 120ms hover/tap physics, sticky auto-hiding mobile bottom action bar, and temporary `/?styleguide` preview panel. All motion strictly wrapped in `@media (prefers-reduced-motion: no-preference)`.
+- **Homepage (`public/index.html`, `public/app.js`):**
+  - **Moment 1 (Sticker Hero):** Bé Sen waving once on load + `ČSSZ` hero copy + 3 tactile buttons (`Gửi câu hỏi ngay`, `Tính ngày gia hạn thẻ`, `Nhắn Zalo`) + 6 interactive pastel sticker cards (`Thẻ cư trú`, `VZP`, `MOJE daně`, `ČSSZ`, `Hộ chiếu`, `Thư tiếng Séc`) that gently bob, tilt on pointer, and trigger situation filtering on tap.
+  - **Moment 2 (`"Bạn đang cần gì?"` Picker):** 6 situation chips right under the hero that smoothly reorder `"Công cụ cho bạn"` cards (adding a `"★ Phù hợp nhất"` pill) and filter existing community Q&A without inventing any data.
+  - **Moment 5 (Scroll Story):** `"Cách Ateka giúp bạn"` 3 honest steps linked by self-drawing dotted SVG paths, staggered 60ms scroll reveals, Bé Sen (`think`) privacy guard in `#askForm`, and Bé Sen (`happy`) friendly empty search state.
+- **Calculator Journey (`public/tinh-ngay-gia-han.html`, `public/tinh-ngay-gia-han.js`):** kept `public/renewal-calc.js` and its tests untouched; added **Moment 4** self-drawing SVG journey timeline (showing `Mở đợt`, `Hôm nay`, `Hạn chót` strictly from computed dates), Bé Sen (`happy`/`think`), ~600ms countdown count-up, and mobile bottom bar.
+- **Delight & polish (`public/404.html`, `public/giay-to-can-chuan-bi.html`):** added cute Bé Sen `404.html` page (with `noindex, nofollow` and OG/Twitter meta tags) and consistent warm `"anh/chị"` micro-copy throughout.
+- **Placeholders left untouched for owner:** `[ZALO_LINK]`, `email@example.com`, `[TÊN NGƯỜI VẬN HÀNH, ĐỊA CHỈ]`.
+
 ## Warm pastel UI redesign (Phases 1–4, 2026-12-14; nothing deployed)
 
 - **Design tokens & global styles (`public/style.css`, `public/ui.js`):** warm paper `#FBF6EC`, elevated `#FFFDF8` cards, AA/AAA verified ink/muted/Zalo/brand colours, 6 category pastels (butter, coral, mint, sky, lilac, pink), compact ~62px sticky header, squishy 120ms hover/tap buttons & cards, and `IntersectionObserver` staggered scroll reveal (`@media (prefers-reduced-motion: no-preference)` with instant no-JS/reduced-motion fallback).

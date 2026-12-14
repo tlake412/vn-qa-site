@@ -1,5 +1,6 @@
 "use strict";
 // Trình duyệt chỉ gọi /api/questions. Danh sách chủ đề lấy từ máy chủ (1 nguồn duy nhất).
+// Hỗ trợ bộ chọn nhanh "Bạn đang cần gì?" (Moment 2) chỉ sắp xếp lại công cụ và lọc câu hỏi sẵn có.
 (function () {
   var FALLBACK_CATS = [
     "Visa & pobyt", "Thuế & EET", "ČSSZ & VZP", "Tài chính", "Vay & nợ",
@@ -19,16 +20,19 @@
     return el;
   }
 
-  var yearEl = $("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  var state = { category: "", q: "", offset: 0, loading: false, catsReady: false, cats: FALLBACK_CATS };
+  var state = { category: "", q: "", offset: 0, loading: false, catsReady: false, cats: FALLBACK_CATS, picked: "" };
   var feed = $("feed"), statusLine = $("feedStatus"), moreBtn = $("moreBtn");
   var chips = $("chips"), sel = $("category");
 
   function catTone(name) {
     var idx = state.cats.indexOf(name);
     return "cat-" + ((idx >= 0 ? idx : 0) % 6);
+  }
+
+  function syncCategoryChips() {
+    Array.prototype.forEach.call(chips.children, function (c) {
+      c.setAttribute("aria-pressed", c.getAttribute("data-cat") === state.category ? "true" : "false");
+    });
   }
 
   function renderCategories(list) {
@@ -40,7 +44,7 @@
       var b = h("button", { type: "button", class: "chip", "data-cat": val, "aria-pressed": state.category === val ? "true" : "false", text: name });
       b.addEventListener("click", function () {
         state.category = val;
-        Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
+        syncCategoryChips();
         load(true);
       });
       chips.appendChild(b);
@@ -83,7 +87,7 @@
     var tagBtn = h("button", { type: "button", class: "tag tag-btn " + catTone(q.category), text: q.category });
     tagBtn.addEventListener("click", function () {
       state.category = q.category;
-      Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-cat") === q.category ? "true" : "false"); });
+      syncCategoryChips();
       load(true);
     });
     var card = h("article", { class: "card post-card" },
@@ -112,9 +116,13 @@
   function renderEmptyState() {
     statusLine.textContent = "";
     var text = state.q
-      ? "Chưa tìm thấy câu hỏi nào khớp với “" + state.q + "”. Bạn có thể thử từ ngắn hơn hoặc gửi câu hỏi mới ngay bên dưới."
-      : "Chưa có câu hỏi nào trong mục này. Bạn cứ mạnh dạn là người đầu tiên đặt câu hỏi nhé!";
-    var box = h("div", { class: "empty-card" }, h("p", { text: text }));
+      ? "Chưa tìm thấy câu hỏi nào khớp với “" + state.q + "”. Anh/chị thử gõ từ ngắn hơn hoặc gửi câu hỏi mới ngay bên dưới nhé."
+      : "Chưa có câu hỏi nào trong mục này. Anh/chị cứ mạnh dạn gửi câu hỏi đầu tiên, Ateka đọc và trả lời sớm nhé!";
+    var box = h("div", { class: "empty-card" });
+    if (window.GVS && window.GVS.makeSen) {
+      box.appendChild(h("span", { class: "sen-slot" }, window.GVS.makeSen("happy", "sen-sm")));
+    }
+    var body = h("div", { class: "empty-body" }, h("p", { text: text }));
     var row = h("div", { class: "actions" }, h("a", { class: "btn btn-small btn-red", href: "#hoi", text: "Gửi câu hỏi ngay" }));
     if (state.q || state.category) {
       var clearBtn = h("button", { class: "btn btn-small btn-soft", type: "button", text: "Xem tất cả câu hỏi" });
@@ -122,12 +130,14 @@
         state.q = "";
         state.category = "";
         $("search").value = "";
-        Array.prototype.forEach.call(chips.children, function (c, idx) { c.setAttribute("aria-pressed", idx === 0 ? "true" : "false"); });
+        syncCategoryChips();
+        clearSituationPick();
         load(true);
       });
       row.appendChild(clearBtn);
     }
-    box.appendChild(row);
+    body.appendChild(row);
+    box.appendChild(body);
     statusLine.appendChild(box);
   }
 
@@ -146,7 +156,7 @@
         if (mine !== reqId) return;
         if (!res.ok) {
           var code = res.d.code ? " (mã lỗi: " + res.d.code + ")" : (res.status >= 500 ? " (mã lỗi: HTTP " + res.status + ")" : "");
-          statusLine.textContent = "Không tải được danh sách. Vui lòng thử lại sau." + code;
+          statusLine.textContent = "Không tải được danh sách. Anh/chị vui lòng thử lại sau." + code;
           return;
         }
         if (!state.catsReady && Array.isArray(res.d.categories) && res.d.categories.length) {
@@ -159,10 +169,89 @@
         else renderEmptyState();
         moreBtn.hidden = !res.d.hasMore;
       })
-      .catch(function () { if (mine === reqId) statusLine.textContent = "Không tải được danh sách. Bạn kiểm tra mạng rồi thử lại nhé."; })
+      .catch(function () { if (mine === reqId) statusLine.textContent = "Không tải được danh sách. Anh/chị kiểm tra mạng rồi thử lại nhé."; })
       .then(function () { if (mine === reqId) state.loading = false; });
   }
   moreBtn.addEventListener("click", function () { load(false); });
+
+  // MOMENT 2: Bộ chọn tình huống "Bạn đang cần gì?" (sắp xếp lại thẻ công cụ & lọc câu hỏi sẵn có)
+  var SITUATIONS = {
+    pobyt: { label: "Gia hạn thẻ cư trú", tool: "renewal", cat: "Visa & pobyt" },
+    letter: { label: "Thư tiếng Séc", tool: "letter", cat: "Dịch thuật" },
+    vzp: { label: "Bảo hiểm VZP / ČSSZ", tool: "checklist", cat: "ČSSZ & VZP" },
+    tax: { label: "Thuế và EET", tool: "checklist", cat: "Thuế & EET" },
+    citizenship: { label: "Quốc tịch / Hộ chiếu", tool: "checklist", cat: "Hồ sơ visa khó" },
+    other: { label: "Chủ đề khác", tool: "", cat: "Khác" }
+  };
+  var toolsGrid = $("toolsGrid");
+  var defaultTools = toolsGrid ? Array.prototype.slice.call(toolsGrid.children) : [];
+  var pickerStatus = $("pickerStatus");
+  var pickTriggers = document.querySelectorAll("[data-pick]");
+
+  function updateToolsOrder(primaryTool) {
+    if (!toolsGrid) return;
+    var ordered = defaultTools.slice();
+    if (primaryTool) {
+      ordered.sort(function (a, b) {
+        var am = a.getAttribute("data-tool") === primaryTool ? 0 : 1;
+        var bm = b.getAttribute("data-tool") === primaryTool ? 0 : 1;
+        return am - bm;
+      });
+    }
+    ordered.forEach(function (card) {
+      var isHit = !!primaryTool && card.getAttribute("data-tool") === primaryTool;
+      card.classList.toggle("is-picked", isHit);
+      card.classList.add("is-visible");
+      var pill = card.querySelector(".match-pill");
+      if (pill) pill.hidden = !isHit;
+      toolsGrid.appendChild(card);
+    });
+  }
+
+  function syncPickButtons() {
+    for (var i = 0; i < pickTriggers.length; i++) {
+      var btn = pickTriggers[i];
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-pick") === state.picked ? "true" : "false");
+    }
+  }
+
+  function clearSituationPick() {
+    state.picked = "";
+    syncPickButtons();
+    updateToolsOrder("");
+    if (pickerStatus) { pickerStatus.hidden = true; pickerStatus.textContent = ""; }
+  }
+
+  function applySituation(key) {
+    if (!key || state.picked === key) {
+      clearSituationPick();
+      state.category = "";
+      syncCategoryChips();
+      load(true);
+      return;
+    }
+    var cfg = SITUATIONS[key];
+    if (!cfg) return;
+    state.picked = key;
+    syncPickButtons();
+    updateToolsOrder(cfg.tool);
+    state.category = cfg.cat;
+    syncCategoryChips();
+    if (sel && state.cats.indexOf(cfg.cat) !== -1) sel.value = cfg.cat;
+    if (pickerStatus) {
+      pickerStatus.textContent = "✓ Đã ưu tiên công cụ và câu hỏi mục “" + cfg.label + "” cho anh/chị (chạm lại để xem tất cả).";
+      pickerStatus.hidden = false;
+    }
+    load(true);
+  }
+
+  for (var p = 0; p < pickTriggers.length; p++) {
+    (function (el) {
+      el.addEventListener("click", function () {
+        applySituation(el.getAttribute("data-pick"));
+      });
+    })(pickTriggers[p]);
+  }
 
   // Tìm kiếm không dấu (xử lý ở máy chủ, debounce 350ms)
   var searchBox = $("search"), timer = null;
@@ -183,10 +272,10 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     msg.className = "msg"; msg.textContent = "";
-    if (!sel.value) return show("err", "Bạn vui lòng chọn chủ đề trước khi gửi nhé.");
-    if ($("title").value.trim().length < 5) return show("err", "Tiêu đề cần ít nhất 5 ký tự để mọi người dễ hiểu câu hỏi của bạn.");
-    if ($("body").value.trim().length < 10) return show("err", "Nội dung cần ít nhất 10 ký tự để chúng tôi trả lời đúng ý bạn.");
-    if (!$("consent").checked) return show("err", "Bạn cần đánh dấu đồng ý về việc xử lý dữ liệu cá nhân.");
+    if (!sel.value) return show("err", "Anh/chị vui lòng chọn chủ đề trước khi gửi nhé.");
+    if ($("title").value.trim().length < 5) return show("err", "Tiêu đề cần ít nhất 5 ký tự để mọi người dễ hiểu câu hỏi của anh/chị.");
+    if ($("body").value.trim().length < 10) return show("err", "Nội dung cần ít nhất 10 ký tự để Ateka trả lời đúng ý anh/chị.");
+    if (!$("consent").checked) return show("err", "Anh/chị cần đánh dấu đồng ý về việc xử lý dữ liệu cá nhân.");
 
     btn.disabled = true; btn.textContent = "Đang gửi…";
     fetch("/api/questions", {
@@ -206,13 +295,13 @@
     }).then(function (res) {
       if (res.ok) {
         form.reset();
-        show("ok", "Cảm ơn bạn! Câu hỏi đã được gửi và sẽ hiển thị sau khi quản trị viên duyệt.");
+        show("ok", "Cảm ơn anh/chị! Câu hỏi đã được gửi và sẽ hiển thị sau khi quản trị viên duyệt.");
       } else {
         var code = res.data.code ? " (mã lỗi: " + res.data.code + ")" : (res.status >= 500 ? " (mã lỗi: HTTP " + res.status + ")" : "");
-        show("err", (res.data.error || "Gửi chưa được. Bạn vui lòng thử lại sau nhé.") + code);
+        show("err", (res.data.error || "Gửi chưa được. Anh/chị vui lòng thử lại sau nhé.") + code);
       }
     }).catch(function () {
-      show("err", "Gửi chưa được. Bạn kiểm tra mạng rồi thử lại nhé.");
+      show("err", "Gửi chưa được. Anh/chị kiểm tra mạng rồi thử lại nhé.");
     }).then(function () { btn.disabled = false; btn.textContent = "Gửi câu hỏi"; });
   });
 })();

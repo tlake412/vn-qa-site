@@ -43,7 +43,8 @@
     <div class="wrap">
       <a class="back" href="/">← Về trang chủ</a>
       <h1>Tính ngày gia hạn thẻ cư trú</h1>
-      <p class="hero-sub">Nhập ngày hết hạn in trên thẻ cư trú của bạn để biết ngay thời gian có thể nộp hồ sơ. Mọi thứ tính trực tiếp trên điện thoại, không lưu hay gửi dữ liệu đi đâu.</p>
+      <svg class="squiggle hero-squiggle draw-on-scroll" viewBox="0 0 168 14" aria-hidden="true"><path d="M3 9 Q24 2 45 8 T87 7 T129 8 T165 5"/></svg>
+      <p class="hero-sub">Anh/chị nhập ngày hết hạn in trên thẻ cư trú để xem ngay khoảng thời gian nộp hồ sơ tại OAMP. Mọi thứ tính trực tiếp trên điện thoại, không lưu hay gửi dữ liệu đi đâu.</p>
 
       <form class="form-card" id="renewalForm" novalidate>
         <label for="expiry">Ngày hết hạn thẻ <span class="req">*</span></label>
@@ -54,14 +55,36 @@
       </form>
 
       <div class="card calc-result" id="calcResult" hidden role="region" aria-live="polite" aria-label="Kết quả tính ngày gia hạn">
-        <p class="calc-status" id="calcStatus">
-          <span class="calc-status-ic" id="calcStatusIcon" aria-hidden="true"></span>
-          <span id="calcStatusText"></span>
-        </p>
+        <div class="calc-res-top">
+          <span class="sen-slot" id="calcSen" aria-hidden="true"></span>
+          <p class="calc-status" id="calcStatus">
+            <span class="calc-status-ic" id="calcStatusIcon" aria-hidden="true"></span>
+            <span id="calcStatusText"></span>
+          </p>
+        </div>
+
         <div class="calc-hero-count">
           <span class="calc-hero-num" id="calcHeroNum"></span>
           <span class="calc-hero-sub" id="calcHeroSub"></span>
         </div>
+
+        <!-- MOMENT 4: Hành trình nộp hồ sơ (SVG tự vẽ theo kết quả từ renewal-calc.js) -->
+        <div class="journey-box">
+          <p class="journey-title" id="journeyTitle">Mốc thời gian nộp hồ sơ gia hạn</p>
+          <svg class="journey-svg" id="journeySvg" viewBox="0 0 320 88" role="img" aria-labelledby="journeyTitle">
+            <line class="journey-base" x1="28" y1="44" x2="292" y2="44"/>
+            <line class="journey-win journey-win-open" id="jWinLine" x1="28" y1="44" x2="292" y2="44"/>
+            <circle id="jOpenDot" cx="28" cy="44" r="6" fill="#FFFDF8" stroke="#2A2723" stroke-width="2.5"/>
+            <circle id="jExpDot" cx="292" cy="44" r="6" fill="#A5121E" stroke="#2A2723" stroke-width="2.5"/>
+            <circle id="jTodayDot" cx="160" cy="44" r="8" fill="#E9B23A" stroke="#2A2723" stroke-width="2.5"/>
+            <text class="journey-lbl" id="jTodayLbl" x="160" y="22" text-anchor="middle">Hôm nay</text>
+            <text class="journey-lbl" id="jOpenLbl" x="28" y="68" text-anchor="start">Mở đợt</text>
+            <text class="journey-date" id="jOpenDate" x="28" y="82" text-anchor="start"></text>
+            <text class="journey-lbl" id="jExpLbl" x="292" y="68" text-anchor="end">Hạn chót</text>
+            <text class="journey-date" id="jExpDate" x="292" y="82" text-anchor="end"></text>
+          </svg>
+        </div>
+
         <dl class="calc-rows">
           <div class="calc-row">
             <dt>Sớm nhất được nộp</dt>
