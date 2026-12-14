@@ -141,6 +141,28 @@
     statusLine.appendChild(box);
   }
 
+  var hashAligned = false;
+  function revealHashTarget() {
+    if (hashAligned) return;
+    var hash = location.hash;
+    if (!hash || hash.length < 2) return;
+    var el;
+    try { el = document.querySelector(hash); } catch (err) { return; }
+    if (!el) return;
+    hashAligned = true;
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    function jump() {
+      root.style.scrollBehavior = "auto";
+      el.scrollIntoView({ block: "start", behavior: "auto" });
+    }
+    jump();
+    requestAnimationFrame(function () {
+      jump();
+      requestAnimationFrame(function () { root.style.scrollBehavior = prev; });
+    });
+  }
+
   var reqId = 0;
   function load(reset) {
     if (state.loading && !reset) return;
@@ -168,6 +190,7 @@
         if (feed.children.length) statusLine.textContent = "";
         else renderEmptyState();
         moreBtn.hidden = !res.d.hasMore;
+        revealHashTarget();
       })
       .catch(function () { if (mine === reqId) statusLine.textContent = "Không tải được danh sách. Anh/chị kiểm tra mạng rồi thử lại nhé."; })
       .then(function () { if (mine === reqId) state.loading = false; });

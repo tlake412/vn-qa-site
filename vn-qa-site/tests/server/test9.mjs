@@ -61,7 +61,7 @@ const tok = (await J(await ap({ action: "login", password: "correct-horse-batter
 const adm = async (b) => J(await ap(b, { authorization: "Bearer " + tok }));
 let items = (await adm({ action: "listListings" })).items;
 const J1 = items.find((x) => x.contact === "ZALO-JOB-111"), R1 = items.find((x) => x.contact === "ZALO-ROOM-222");
-assert.equal(J1.status, "pending"); assert.equal(J1.category_label, "Nails"); assert.equal(J1.band_label, "35.000 – 50.000 Kč/tháng");
+assert.equal(J1.status, "pending"); assert.equal(J1.category_label, "Nails"); assert.equal(J1.band_label, "35\u00A0000 – 50\u00A0000\u00A0Kč/tháng");
 assert.equal(items[0].status, "pending"); // chờ duyệt lên đầu
 
 // Duyệt → hiện công khai, kèm liên hệ

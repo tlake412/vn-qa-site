@@ -2,6 +2,17 @@
 
 Rule: whenever `schema.sql` changes, paste the whole file into Neon SQL Editor again (safe to re-run).
 
+## Health-check fixes (2026-12-14)
+
+- **Privacy (`public/privacy.html`):** removed the public draft note ("Bản nháp – cần kiểm tra pháp lý"). The page now addresses the reader as "anh/chị". The operator line stays "Tuan Nguyen – Ateka, IČO 08415277, Bezejmenná 2884/1, 350 02 Cheb, gocvietsec@gmail.com".
+- **Document checklist (`public/checklists.js`, `public/giay-to-can-chuan-bi.html`, `public/giay-to-can-chuan-bi.js`):** removed the unpublished sample rows ("Mục mẫu… CHƯA KIỂM TRA"). The page shows a "Sắp có" state and does not list any documents. Checklist tests now expect that empty state.
+- **Question form anchor (`public/app.js`):** opening `/#hoi` scrolls to "Gửi câu hỏi mới" after the community list has loaded, so the form is not left down the page on a phone.
+- **Sticky header (`public/style.css`):** `section[id]` has `scroll-margin-top: 76px`, so anchor headings sit below the header.
+- **Search (`public/index.html`):** placeholder shortened to "Tìm câu hỏi (không dấu)" so it fits at 390px.
+- **Tap targets (`public/style.css`):** on screens under 720px, source links, footer links, privacy links, the consent link and FAQ links are at least 44px tall.
+- **Kč in static copy (`public/cong-cu.js`, `netlify/functions/lib/listings.js`, `netlify/functions/lib/leads.js`):** grouped amounts use a non-breaking space, as in "2 500 Kč" and "25 000 Kč/tháng". Published questions and answers in the database were not edited.
+- **Link previews:** `public/cong-cu.html` and `public/thu-tuc.html` now have the same Open Graph and Twitter tags as the other pages, so the existing meta test covers them. `noindex` is unchanged.
+
 ## "Phố Việt Giấy Cắt" reimagination (Phases 1–4, 2026-12-14; nothing deployed)
 
 - **Design system & mascot (`public/style.css`, `public/ui.js`):** rice-paper grain background (`#FBF6EC`), ink-outlined (`1.5px solid #2A2723`) pastel sticker cards with solid offset shadows (`--sh-sticker`), original inline-SVG lotus-bud mascot **Bé Sen** in 3 poses (`wave`, `think`, `happy`), hand-drawn gold squiggle underlines, self-drawing dotted step connectors, squishy 120ms hover/tap physics, sticky auto-hiding mobile bottom action bar, and temporary `/?styleguide` preview panel. All motion strictly wrapped in `@media (prefers-reduced-motion: no-preference)`.

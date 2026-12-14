@@ -9,16 +9,16 @@ export const BOARDS = {
     path: "/viec-lam", title: "Việc làm", other: "housing",
     words: "tìm việc việc làm tuyển dụng", // để gõ "tim viec cheb" vẫn khớp
     categories: [["nails", "Nails"], ["gastro", "Nhà hàng (Gastronomy)"], ["warehouse", "Kho (Warehouse)"], ["office", "Văn phòng (Office)"]],
-    bands: [["under_25k", "Dưới 25.000 Kč/tháng"], ["25_35k", "25.000 – 35.000 Kč/tháng"], ["35_50k", "35.000 – 50.000 Kč/tháng"],
-            ["over_50k", "Trên 50.000 Kč/tháng"], ["negotiable", "Thỏa thuận"]],
+    bands: [["under_25k", "Dưới 25\u00A0000\u00A0Kč/tháng"], ["25_35k", "25\u00A0000 – 35\u00A0000\u00A0Kč/tháng"], ["35_50k", "35\u00A0000 – 50\u00A0000\u00A0Kč/tháng"],
+            ["over_50k", "Trên 50\u00A0000\u00A0Kč/tháng"], ["negotiable", "Thỏa thuận"]],
     bandLabel: "Mức lương", hasHousingLabel: "Có chỗ ở",
   },
   housing: {
     path: "/nha-o", title: "Nhà ở", other: "job",
     words: "tìm phòng thuê phòng thuê nhà thuê căn hộ nhà ở sang nhượng",
     categories: [["room", "Phòng (Rooms)"], ["apartment", "Căn hộ (Apartments)"], ["business", "Sang nhượng / mặt bằng (Business spaces)"]],
-    bands: [["under_8k", "Dưới 8.000 Kč/tháng"], ["8_15k", "8.000 – 15.000 Kč/tháng"], ["15_25k", "15.000 – 25.000 Kč/tháng"],
-            ["over_25k", "Trên 25.000 Kč/tháng"], ["negotiable", "Thỏa thuận"]],
+    bands: [["under_8k", "Dưới 8\u00A0000\u00A0Kč/tháng"], ["8_15k", "8\u00A0000 – 15\u00A0000\u00A0Kč/tháng"], ["15_25k", "15\u00A0000 – 25\u00A0000\u00A0Kč/tháng"],
+            ["over_25k", "Trên 25\u00A0000\u00A0Kč/tháng"], ["negotiable", "Thỏa thuận"]],
     bandLabel: "Giá thuê", hasHousingLabel: null,
   },
 };

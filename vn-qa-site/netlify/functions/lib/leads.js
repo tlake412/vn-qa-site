@@ -28,8 +28,8 @@ export const LEADS = {
         ["buy", "Mua nhà"], ["mortgage", "Vay Hypotéka"], ["refinance", "Tái tài trợ (Refinancing)"]] },
       { key: "city", label: "Thành phố / vùng muốn mua", type: "text", placeholder: "Ví dụ: Praha" },
       { key: "budget", label: "Ngân sách dự kiến (CZK)", type: "select", options: [
-        ["under_2m", "Dưới 2 triệu Kč"], ["2_4m", "2 – 4 triệu Kč"], ["4_6m", "4 – 6 triệu Kč"],
-        ["6_10m", "6 – 10 triệu Kč"], ["over_10m", "Trên 10 triệu Kč"], ["unknown", "Chưa biết"]] },
+        ["under_2m", "Dưới 2 triệu\u00A0Kč"], ["2_4m", "2 – 4 triệu\u00A0Kč"], ["4_6m", "4 – 6 triệu\u00A0Kč"],
+        ["6_10m", "6 – 10 triệu\u00A0Kč"], ["over_10m", "Trên 10 triệu\u00A0Kč"], ["unknown", "Chưa biết"]] },
     ],
   },
   tax: {

@@ -17,19 +17,12 @@ const srv = http.createServer((req, res) => {
   const ok = (n, c) => { console.log((c ? "ok   " : "FAIL ") + n); if (!c) process.exitCode = 1; };
 
   await pg.goto("http://localhost:8806/giay-to-can-chuan-bi", { waitUntil: "networkidle" });
-  ok("3 service buttons rendered", (await pg.locator("#serviceTabs .chip").count()) === 3);
-  ok("first service is Gia hạn pobyt", (await pg.locator("#ckTitle").innerText()) === "Gia hạn pobyt");
-  ok("all items marked (CHƯA KIỂM TRA)", (await pg.locator(".ck-item").allInnerTexts()).every((t) => t.includes("(CHƯA KIỂM TRA)")));
-
-  // Tick 2 items
-  await pg.locator('.ck-item input[type="checkbox"]').nth(0).check();
-  await pg.locator('.ck-item input[type="checkbox"]').nth(1).check();
-  ok("progress updates to 2 / 4", (await pg.locator("#ckProgress").innerText()).includes("2 / 4"));
-  ok("ticks are NOT saved to storage/cookies", await pg.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ""));
-
-  // Switch to Đăng ký EET
-  await pg.click('#serviceTabs button:has-text("Đăng ký EET")');
-  ok("switches to Đăng ký EET with reset ticks", (await pg.locator("#ckTitle").innerText()) === "Đăng ký EET" && (await pg.locator("#ckProgress").innerText()).includes("0 / 4"));
+  const bodyText = await pg.locator("body").innerText();
+  ok("coming soon state is shown", bodyText.includes("Sắp có"));
+  ok("no sample checklist items", !bodyText.includes("CHƯA KIỂM TRA") && !bodyText.includes("Mục mẫu"));
+  ok("no checkboxes while the list is unpublished", (await pg.locator("#checklistPanel").getAttribute("hidden")) !== null && (await pg.locator(".ck-item input").count()) === 0);
+  ok("service tabs stay hidden", await pg.locator("#serviceTabs").getAttribute("hidden") !== null);
+  ok("nothing is saved to storage/cookies", await pg.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ""));
   ok("no horizontal overflow at 390px", await pg.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
   ok("no page errors", errs.length === 0);
 
