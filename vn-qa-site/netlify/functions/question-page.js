@@ -43,6 +43,7 @@ export default async (req) => {
     }
 
     const abs = url.origin + canonical;
+    const ogImg = url.origin + "/og-preview.png";
     const date = new Date(q.created_at).toLocaleDateString("vi-VN", { timeZone: "Europe/Prague" });
     const desc = answers[0].body.replace(/\s+/g, " ").slice(0, 160);
 
@@ -54,6 +55,14 @@ export default async (req) => {
 <meta property="og:title" content="${esc(q.title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(abs)}">
+<meta property="og:image" content="${esc(ogImg)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(SITE_NAME)} – Hỏi đáp &amp; Dịch vụ tổng hợp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(q.title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${esc(ogImg)}">
 `;
 
     const answerHtml = answers.map((a) => {

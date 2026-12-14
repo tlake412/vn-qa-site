@@ -2,6 +2,19 @@
 
 Rule: whenever `schema.sql` changes, paste the whole file into Neon SQL Editor again (safe to re-run).
 
+## Warm pastel UI redesign (Phases 1–4, 2026-12-14; nothing deployed)
+
+- **Design tokens & global styles (`public/style.css`, `public/ui.js`):** warm paper `#FBF6EC`, elevated `#FFFDF8` cards, AA/AAA verified ink/muted/Zalo/brand colours, 6 category pastels (butter, coral, mint, sky, lilac, pink), compact ~62px sticky header, squishy 120ms hover/tap buttons & cards, and `IntersectionObserver` staggered scroll reveal (`@media (prefers-reduced-motion: no-preference)` with instant no-JS/reduced-motion fallback).
+- **Homepage redesign (`public/index.html`, `public/app.js`):** warm Ateka (Cheb) hero with `ČSSZ` fix and 3 big tactile buttons (`Gửi câu hỏi ngay`, `Tính ngày gia hạn thẻ`, `Nhắn Zalo`), **"Công cụ cho bạn"** pastel card grid (`Tính ngày gia hạn thẻ cư trú` live + `Danh sách giấy tờ` & `Giải thích thư tiếng Séc` coming-soon cards with `Báo cho tôi khi có` Zalo links), pastel-badged community Q&A cards, friendly empty state, clearly visible privacy warning, smooth `<details>` FAQ accordions, and tidy espresso footer.
+- **Calculator polish (`public/tinh-ngay-gia-han.html`, `public/tinh-ngay-gia-han.js`):** kept `public/renewal-calc.js` logic untouched; added big `dd.mm.yyyy` input, result card pop-in + status badge with colour + icon + words, and ~600ms count-up animation for the computed countdown (instant in reduced-motion).
+- **Placeholders left untouched for owner:** `[ZALO_LINK]`, `email@example.com`.
+
+## Text quality pass, Zalo/Facebook link previews & document checklist page (2026-12-13; nothing deployed)
+
+- **Job 1 (Text quality):** replaced `OSSZ` with `ČSSZ` in `public/index.html`, `public/app.js`, and `netlify/functions/lib/shared.js`; normalized `xóa` → `xoá` in `public/privacy.html`.
+- **Job 2 (Link previews):** generated 1200×630 `public/og-preview.png` (73.2 KB) in site colours; added Vietnamese Open Graph & Twitter meta tags to every static HTML page and SSR `/hoi-dap/*` pages (keeping `noindex, nofollow`). Added `tests/server/test-meta.mjs`.
+- **Job 3 (Document checklists):** added `/giay-to-can-chuan-bi` (`public/giay-to-can-chuan-bi.html`, `public/checklists.js`, `public/giay-to-can-chuan-bi.js`) with 3 services (`Gia hạn pobyt`, `Trvalý pobyt`, `Đăng ký EET`), placeholder items marked `(CHƯA KIỂM TRA)`, print button, OAMP/Ateka note, Ateka Zalo button, and zero storage. Added `tests/server/test-checklists.mjs` and `tests/browser/test-checklist-ui.cjs`.
+
 ## Residence-card renewal date calculator (`/tinh-ngay-gia-han`, 2026-12-13; nothing deployed)
 
 - Added static browser-only page `public/tinh-ngay-gia-han.html` + `public/renewal-calc.js` + `public/tinh-ngay-gia-han.js` (Czech `dd.mm.yyyy` input, UTC Date math for 120-day window across month ends & leap years, green/orange/red status, OAMP/Ateka note, Ateka Zalo button, zero data stored or sent).

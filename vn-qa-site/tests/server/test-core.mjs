@@ -23,7 +23,7 @@ const get = (path) => new Request(URL0 + path);
 const J = async (r) => ({ s: r.status, ...(await r.json()) });
 
 const good = {
-  category: "OSSZ & VZP",
+  category: "ČSSZ & VZP",
   title: "Thẻ cư trú & bảo hiểm VZP cần nộp khi nào?",
   body: "Thẻ của tôi hết hạn tháng sau, tôi cần chuẩn bị giấy tờ gì ạ?",
   display_name: "",
@@ -78,7 +78,7 @@ assert.equal("contact" in r.items[0], false);
 
 // 5. Tìm kiếm không dấu & lọc theo chủ đề
 assert.equal((await J(await q(get("/api/questions?q=" + encodeURIComponent("the cu tru vzp")), ctx("9.9.9.9")))).items.length, 1);
-assert.equal((await J(await q(get("/api/questions?category=" + encodeURIComponent("OSSZ & VZP")), ctx("9.9.9.9")))).items.length, 1);
+assert.equal((await J(await q(get("/api/questions?category=" + encodeURIComponent("ČSSZ & VZP")), ctx("9.9.9.9")))).items.length, 1);
 assert.equal((await J(await q(get("/api/questions?category=" + encodeURIComponent("Khác")), ctx("9.9.9.9")))).items.length, 0);
 
 // 6. Trang riêng /hoi-dap/* (SSR, OG, CSP, noindex, canonical 301, không lộ liên lạc)

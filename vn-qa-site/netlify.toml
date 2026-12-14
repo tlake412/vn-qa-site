@@ -35,3 +35,8 @@
   from = "/tinh-ngay-gia-han"
   to = "/tinh-ngay-gia-han.html"
   status = 200
+
+[[redirects]]
+  from = "/giay-to-can-chuan-bi"
+  to = "/giay-to-can-chuan-bi.html"
+  status = 200

@@ -2,13 +2,12 @@
 // Trình duyệt chỉ gọi /api/questions. Danh sách chủ đề lấy từ máy chủ (1 nguồn duy nhất).
 (function () {
   var FALLBACK_CATS = [
-    "Visa & pobyt", "Thuế & EET", "OSSZ & VZP", "Tài chính", "Vay & nợ",
+    "Visa & pobyt", "Thuế & EET", "ČSSZ & VZP", "Tài chính", "Vay & nợ",
     "Vé máy bay", "Hồ sơ visa khó", "Dịch thuật", "Bác sĩ & y tế", "Khác"
   ];
   var LEGAL = "Luật, phí và hạn nộp vui lòng kiểm tra lại với văn phòng.";
   var $ = function (id) { return document.getElementById(id); };
 
-  // Tạo phần tử DOM an toàn (chỉ dùng textContent)
   function h(tag, props) {
     var el = document.createElement(tag);
     Object.keys(props || {}).forEach(function (k) {
@@ -20,13 +19,20 @@
     return el;
   }
 
-  $("year").textContent = new Date().getFullYear();
+  var yearEl = $("year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  var state = { category: "", q: "", offset: 0, loading: false, catsReady: false };
+  var state = { category: "", q: "", offset: 0, loading: false, catsReady: false, cats: FALLBACK_CATS };
   var feed = $("feed"), statusLine = $("feedStatus"), moreBtn = $("moreBtn");
   var chips = $("chips"), sel = $("category");
 
+  function catTone(name) {
+    var idx = state.cats.indexOf(name);
+    return "cat-" + ((idx >= 0 ? idx : 0) % 6);
+  }
+
   function renderCategories(list) {
+    state.cats = list;
     var prev = sel.value;
     chips.textContent = "";
     ["Tất cả"].concat(list).forEach(function (name, i) {
@@ -74,7 +80,7 @@
   function renderCard(q) {
     var date = new Date(q.created_at).toLocaleDateString("vi-VN");
     var av = avatarInfo(q.display_name);
-    var tagBtn = h("button", { type: "button", class: "tag tag-btn", text: q.category });
+    var tagBtn = h("button", { type: "button", class: "tag tag-btn " + catTone(q.category), text: q.category });
     tagBtn.addEventListener("click", function () {
       state.category = q.category;
       Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-cat") === q.category ? "true" : "false"); });
@@ -97,10 +103,32 @@
       q.answers.forEach(function (a) { thread.appendChild(renderAnswer(a)); });
       card.appendChild(thread);
     } else {
-      card.appendChild(h("p", { class: "waiting", text: "Đang chờ câu trả lời…" }));
+      card.appendChild(h("p", { class: "waiting", text: "Đang chờ câu trả lời từ quản trị viên…" }));
     }
     if (q.url) card.appendChild(h("a", { class: "share-link", href: q.url, text: "Mở trang riêng để chia sẻ →" }));
     return card;
+  }
+
+  function renderEmptyState() {
+    statusLine.textContent = "";
+    var text = state.q
+      ? "Chưa tìm thấy câu hỏi nào khớp với “" + state.q + "”. Bạn có thể thử từ ngắn hơn hoặc gửi câu hỏi mới ngay bên dưới."
+      : "Chưa có câu hỏi nào trong mục này. Bạn cứ mạnh dạn là người đầu tiên đặt câu hỏi nhé!";
+    var box = h("div", { class: "empty-card" }, h("p", { text: text }));
+    var row = h("div", { class: "actions" }, h("a", { class: "btn btn-small btn-red", href: "#hoi", text: "Gửi câu hỏi ngay" }));
+    if (state.q || state.category) {
+      var clearBtn = h("button", { class: "btn btn-small btn-soft", type: "button", text: "Xem tất cả câu hỏi" });
+      clearBtn.addEventListener("click", function () {
+        state.q = "";
+        state.category = "";
+        $("search").value = "";
+        Array.prototype.forEach.call(chips.children, function (c, idx) { c.setAttribute("aria-pressed", idx === 0 ? "true" : "false"); });
+        load(true);
+      });
+      row.appendChild(clearBtn);
+    }
+    box.appendChild(row);
+    statusLine.appendChild(box);
   }
 
   var reqId = 0;
@@ -109,7 +137,7 @@
     state.loading = true;
     var mine = ++reqId;
     if (reset) { state.offset = 0; feed.textContent = ""; }
-    statusLine.textContent = "Đang tải…";
+    statusLine.textContent = "Đang tải câu hỏi…";
     moreBtn.hidden = true;
     var qs = "?offset=" + state.offset + (state.category ? "&category=" + encodeURIComponent(state.category) : "") + (state.q ? "&q=" + encodeURIComponent(state.q) : "");
     fetch("/api/questions" + qs, { headers: { Accept: "application/json" } })
@@ -127,11 +155,11 @@
         }
         (res.d.items || []).forEach(function (q) { feed.appendChild(renderCard(q)); });
         state.offset += (res.d.items || []).length;
-        statusLine.textContent = feed.children.length ? "" :
-          (state.q ? "Không tìm thấy câu hỏi nào khớp. Bạn có thể gửi câu hỏi mới bên dưới." : "Chưa có câu hỏi nào trong mục này. Hãy là người đầu tiên đặt câu hỏi!");
+        if (feed.children.length) statusLine.textContent = "";
+        else renderEmptyState();
         moreBtn.hidden = !res.d.hasMore;
       })
-      .catch(function () { if (mine === reqId) statusLine.textContent = "Không tải được danh sách. Vui lòng kiểm tra mạng và thử lại."; })
+      .catch(function () { if (mine === reqId) statusLine.textContent = "Không tải được danh sách. Bạn kiểm tra mạng rồi thử lại nhé."; })
       .then(function () { if (mine === reqId) state.loading = false; });
   }
   moreBtn.addEventListener("click", function () { load(false); });
@@ -155,10 +183,10 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     msg.className = "msg"; msg.textContent = "";
-    if (!sel.value) return show("err", "Vui lòng chọn chủ đề.");
-    if ($("title").value.trim().length < 5) return show("err", "Tiêu đề cần ít nhất 5 ký tự.");
-    if ($("body").value.trim().length < 10) return show("err", "Nội dung cần ít nhất 10 ký tự.");
-    if (!$("consent").checked) return show("err", "Bạn cần tick đồng ý về việc xử lý dữ liệu cá nhân.");
+    if (!sel.value) return show("err", "Bạn vui lòng chọn chủ đề trước khi gửi nhé.");
+    if ($("title").value.trim().length < 5) return show("err", "Tiêu đề cần ít nhất 5 ký tự để mọi người dễ hiểu câu hỏi của bạn.");
+    if ($("body").value.trim().length < 10) return show("err", "Nội dung cần ít nhất 10 ký tự để chúng tôi trả lời đúng ý bạn.");
+    if (!$("consent").checked) return show("err", "Bạn cần đánh dấu đồng ý về việc xử lý dữ liệu cá nhân.");
 
     btn.disabled = true; btn.textContent = "Đang gửi…";
     fetch("/api/questions", {
@@ -181,10 +209,10 @@
         show("ok", "Cảm ơn bạn! Câu hỏi đã được gửi và sẽ hiển thị sau khi quản trị viên duyệt.");
       } else {
         var code = res.data.code ? " (mã lỗi: " + res.data.code + ")" : (res.status >= 500 ? " (mã lỗi: HTTP " + res.status + ")" : "");
-        show("err", (res.data.error || "Gửi chưa được. Vui lòng thử lại.") + code);
+        show("err", (res.data.error || "Gửi chưa được. Bạn vui lòng thử lại sau nhé.") + code);
       }
     }).catch(function () {
-      show("err", "Gửi chưa được. Vui lòng kiểm tra mạng và thử lại.");
+      show("err", "Gửi chưa được. Bạn kiểm tra mạng rồi thử lại nhé.");
     }).then(function () { btn.disabled = false; btn.textContent = "Gửi câu hỏi"; });
   });
 })();

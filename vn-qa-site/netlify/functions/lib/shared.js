@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 export const CATEGORIES = [
   "Visa & pobyt",
   "Thuế & EET",
-  "OSSZ & VZP",
+  "ČSSZ & VZP",
   "Tài chính",
   "Vay & nợ",
   "Vé máy bay",
@@ -174,7 +174,7 @@ export function questionPath(id, title) {
 }
 
 // ---- Trang HTML do máy chủ tạo (/hoi-dap/*) ----
-export const SITE_NAME = "[TÊN THƯƠNG HIỆU]";
+export const SITE_NAME = "Gốc Việt Séc";
 export const LEGAL_LINE = "Luật, phí và hạn nộp vui lòng kiểm tra lại với văn phòng.";
 export const FOOTER_LINE = "Thông tin mang tính tham khảo, không phải tư vấn pháp lý hay thuế cá nhân. Luật, phí và hạn nộp vui lòng kiểm tra lại với văn phòng.";
 export const indexingOn = () => process.env.SITE_INDEXING === "on";

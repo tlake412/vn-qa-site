@@ -3,10 +3,10 @@ const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..", "..", "public");
 
-const CATS = ["Visa & pobyt", "Thuế & EET", "OSSZ & VZP", "Tài chính", "Vay & nợ", "Vé máy bay", "Hồ sơ visa khó", "Dịch thuật", "Bác sĩ & y tế", "Khác"];
+const CATS = ["Visa & pobyt", "Thuế & EET", "ČSSZ & VZP", "Tài chính", "Vay & nợ", "Vé máy bay", "Hồ sơ visa khó", "Dịch thuật", "Bác sĩ & y tế", "Khác"];
 let items = [
   { id: 1, created_at: "2026-12-12T09:00:00Z", category: "Visa & pobyt", title: "Gia hạn thẻ cư trú <b>XSS</b>", body: "Nộp hồ sơ trước bao lâu ạ?", display_name: "Chị Lan", status: "answered", contact: "Zalo 123", url: "/hoi-dap/1-gia-han", answers: [{ id: 1, body: "Nộp trước tối đa 120 ngày.", source_url: "https://www.mvcr.cz", verified: true }] },
-  { id: 2, created_at: "2026-12-11T09:00:00Z", category: "OSSZ & VZP", title: "Thư xanh từ VZP", body: "Cần mang gì ra quầy?", display_name: "Ẩn danh", status: "pending", contact: "Zalo 999", url: null, answers: [] }
+  { id: 2, created_at: "2026-12-11T09:00:00Z", category: "ČSSZ & VZP", title: "Thư xanh từ VZP", body: "Cần mang gì ra quầy?", display_name: "Ẩn danh", status: "pending", contact: "Zalo 999", url: null, answers: [] }
 ];
 let failNextPost = false;
 const apiReqs = [];
@@ -66,7 +66,7 @@ const srv = http.createServer((req, res) => {
 
   // Gửi câu hỏi khi server lỗi 500 → hiện mã lỗi
   failNextPost = true;
-  await pg.selectOption("#category", "OSSZ & VZP");
+  await pg.selectOption("#category", "ČSSZ & VZP");
   await pg.fill("#title", "Hỏi về bảo hiểm VZP");
   await pg.fill("#body", "Tôi muốn hỏi cách đóng bảo hiểm VZP khi làm OSVČ.");
   await pg.check("#consent");

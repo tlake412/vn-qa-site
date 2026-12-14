@@ -15,14 +15,16 @@ echo '{"name":"@neondatabase/serverless","type":"module","main":"index.js"}' > "
 cp "$HERE"/server/*.mjs "$W/"
 
 FAIL=0; PASS=0
-for t in test-core test-health test-renewal; do
+for t in test-core test-health test-renewal test-meta test-checklists; do
   out="$(cd "$W" && timeout 180 node "$t.mjs" 2>&1)"; code=$?
   if [ $code -eq 0 ] && echo "$out" | tail -1 | grep -q "PASSED"; then PASS=$((PASS+1)); echo "ok    server  $t: $(echo "$out" | tail -1)"
   else FAIL=$((FAIL+1)); echo "FAIL  server  $t"; echo "$out" | tail -8; fi
 done
-out="$(timeout 180 node "$HERE/browser/test-ui.cjs" 2>&1)"; code=$?
-if [ $code -eq 0 ] && ! echo "$out" | grep -qE "^FAIL|Error:"; then PASS=$((PASS+1)); echo "ok    browser test-ui"
-else FAIL=$((FAIL+1)); echo "FAIL  browser test-ui"; echo "$out" | tail -8; fi
+for s in test-ui test-checklist-ui; do
+  out="$(timeout 180 node "$HERE/browser/$s.cjs" 2>&1)"; code=$?
+  if [ $code -eq 0 ] && ! echo "$out" | grep -qE "^FAIL|Error:"; then PASS=$((PASS+1)); echo "ok    browser $s"
+  else FAIL=$((FAIL+1)); echo "FAIL  browser $s"; echo "$out" | tail -8; fi
+done
 
 echo "KẾT QUẢ: $PASS đạt, $FAIL lỗi"
 [ $FAIL -eq 0 ]
