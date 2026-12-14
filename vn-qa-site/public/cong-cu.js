@@ -17,7 +17,14 @@
         ["socialMinMonthly", "BHXH tối thiểu / tháng (Kč) [CẦN XÁC MINH]", DEF.osvc.socialMinMonthly], ["healthMinMonthly", "BHYT tối thiểu / tháng (Kč) [CẦN XÁC MINH]", DEF.osvc.healthMinMonthly]] }
   };
   var cur = "hypo", box = document.getElementById("calc"), tabs = document.getElementById("calcTabs");
-  var fmt = function (n) { return Math.round(n).toLocaleString("cs-CZ") + " Kč"; };
+  var fmt = function (n) {
+    var rounded = Math.round(Number(n));
+    if (!isFinite(rounded)) return "";
+    var sign = rounded < 0 ? "-" : "";
+    var digits = String(Math.abs(rounded));
+    var grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+    return sign + grouped + "\u00A0Kč";
+  };
 
   function el(tag, props, kids) {
     var e = document.createElement(tag);

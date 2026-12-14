@@ -94,7 +94,7 @@ assert.equal(items.length, await count());
 const v = items.find((x) => x.contact === "ZALO-SECRET-111");
 assert.deepEqual(v.summary, [["Loại visa", "Đoàn tụ gia đình (Family Reunion)"], ["Tháng dự kiến đến Séc", `${ym(3).slice(5)}/${ym(3).slice(0, 4)}`], ["Tình trạng cư trú hiện tại của bạn ở Séc", "Cư trú dài hạn (thẻ cư trú, dlouhodobý pobyt)"]]);
 assert.ok(!("details" in v) || v.details === undefined);
-assert.deepEqual(items.find((x) => x.contact === "ZALO-SECRET-222").summary.map((p) => p[1]), ["Vay Hypotéka", "Praha", "4 – 6 triệu Kč"]);
+assert.deepEqual(items.find((x) => x.contact === "ZALO-SECRET-222").summary.map((p) => p[1]), ["Vay Hypotéka", "Praha", "4 – 6 triệu\u00A0Kč"]);
 // trạng thái / xoá lẻ
 await adm({ action: "setLeadStatus", id: v.id, status: "done" });
 items = (await adm({ action: "listLeads" })).items; assert.equal(items.find((x) => x.id === v.id).status, "done"); assert.equal(items.at(-1).status, "done");

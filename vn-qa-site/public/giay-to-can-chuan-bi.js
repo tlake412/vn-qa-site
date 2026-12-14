@@ -6,17 +6,21 @@
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   var lists = window.CHECKLISTS || [];
+  var soon = $("checklistSoon");
   var tabs = $("serviceTabs");
   var panel = $("checklistPanel");
+  var hasItems = lists.some(function (x) { return x.items && x.items.length; });
+  if (!tabs || !hasItems) return;
+  if (soon) soon.hidden = true;
+  tabs.hidden = false;
   var titleEl = $("ckTitle");
   var noteEl = $("ckNote");
   var progressEl = $("ckProgress");
   var listEl = $("ckList");
   var printBtn = $("printBtn");
   var resetBtn = $("resetBtn");
-  if (!tabs || !lists.length) return;
 
-  var activeId = lists[0].id;
+  var activeId = (lists.filter(function (x) { return x.items && x.items.length; })[0] || lists[0]).id;
 
   function h(tag, props) {
     var el = document.createElement(tag);
