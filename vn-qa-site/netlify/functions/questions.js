@@ -70,7 +70,7 @@ async function createQuestion(req, context) {
 
   // Bẫy spam: ô "website" bị ẩn; bot điền → giả vờ thành công.
   if (clean(input.website) !== "") return json({ ok: true });
-  if (input.consent !== true) return fail("Anh/chị cần đồng ý về việc xử lý dữ liệu cá nhân để gửi câu hỏi.");
+  if (input.consent !== true) return fail("Bạn cần đồng ý về việc xử lý dữ liệu cá nhân để gửi câu hỏi.");
 
   const v = validateQuestion(input);
   if (v.error) return fail(v.error);
@@ -85,7 +85,7 @@ async function createQuestion(req, context) {
   const ipHash = hashIp(clientIp(req, context));
   if ((await countEvents(sql, "ask", ipHash, 60)) >= MAX_PER_HOUR ||
       (await countEvents(sql, "ask", ipHash, 1440)) >= MAX_PER_DAY) {
-    return fail("Anh/chị đã gửi quá nhiều câu hỏi. Vui lòng thử lại sau ít phút.", 429);
+    return fail("Bạn đã gửi quá nhiều câu hỏi. Vui lòng thử lại sau ít phút.", 429);
   }
   await recordEvent(sql, "ask", ipHash);
 
