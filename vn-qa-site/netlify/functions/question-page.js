@@ -85,7 +85,7 @@ export default async (req) => {
   <div class="post-thread">${answerHtml}</div>
 </article>
 ${shareBlock(abs)}
-<p class="more"><a class="btn btn-red" href="/#hoi">Gửi câu hỏi của anh/chị</a></p>
+<p class="more"><a class="btn btn-red" href="/#hoi">Gửi câu hỏi của bạn</a></p>
 </main>`;
 
     return htmlResponse(pageShell({ title: `${q.title} – ${SITE_NAME}`, head, body, share: true }), 200, {

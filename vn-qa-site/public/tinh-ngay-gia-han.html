@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tính ngày gia hạn thẻ cư trú – Góc Việt Séc</title>
+<title>Tính ngày gia hạn thẻ cư trú – Gốc Việt Séc</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Nhập ngày hết hạn thẻ cư trú tại Séc để tính ngày sớm nhất được nộp và hạn chót nộp hồ sơ gia hạn.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
-<meta property="og:site_name" content="Góc Việt Séc">
-<meta property="og:title" content="Tính ngày gia hạn thẻ cư trú – Góc Việt Séc">
+<meta property="og:site_name" content="Gốc Việt Séc">
+<meta property="og:title" content="Tính ngày gia hạn thẻ cư trú – Gốc Việt Séc">
 <meta property="og:description" content="Nhập ngày hết hạn thẻ cư trú tại Séc để tính ngày sớm nhất được nộp và hạn chót nộp hồ sơ gia hạn.">
 <meta property="og:image" content="https://gocvietsec.netlify.app/og-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Góc Việt Séc – Hỏi đáp &amp; Dịch vụ tổng hợp">
+<meta property="og:image:alt" content="Gốc Việt Séc – Hỏi đáp &amp; Dịch vụ tổng hợp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Tính ngày gia hạn thẻ cư trú – Góc Việt Séc">
+<meta name="twitter:title" content="Tính ngày gia hạn thẻ cư trú – Gốc Việt Séc">
 <meta name="twitter:description" content="Nhập ngày hết hạn thẻ cư trú tại Séc để tính ngày sớm nhất được nộp và hạn chót nộp hồ sơ gia hạn.">
 <meta name="twitter:image" content="https://gocvietsec.netlify.app/og-preview.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%238c151f'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-size='56' font-weight='700' fill='%23ffffff' font-family='sans-serif'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23a5121e'/%3E%3Cpath d='M50 20l9 21h22l-18 14 7 22-20-14-20 14 7-22-18-14h22z' fill='%23e9b23a'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/bvp-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bvp-vietnamese-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
@@ -28,11 +28,11 @@
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true">G</span><span>Góc Việt Séc</span></a>
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">★</span><span>Gốc Việt Séc</span></a>
     <nav class="nav" aria-label="Mục chính">
+      <a href="/#cong-cu">Công cụ</a>
       <a href="/#cauhoi">Hỏi đáp</a>
-      <a href="/tinh-ngay-gia-han" aria-current="page">Tính ngày</a>
-      <a class="nav-desktop" href="/giay-to-can-chuan-bi">Giấy tờ</a>
+      <a class="nav-desktop" href="/tinh-ngay-gia-han" aria-current="page">Tính ngày gia hạn</a>
       <a class="nav-desktop" href="/#hoi">Gửi câu hỏi</a>
     </nav>
   </div>
@@ -43,25 +43,46 @@
     <div class="wrap">
       <a class="back" href="/">← Về trang chủ</a>
       <h1>Tính ngày gia hạn thẻ cư trú</h1>
-      <p class="hero-sub">Anh/chị nhập ngày hết hạn in trên thẻ cư trú để xem ngay khoảng thời gian nộp hồ sơ tại OAMP. Mọi tính toán chạy trực tiếp trên điện thoại, không lưu hay gửi dữ liệu đi đâu.</p>
+      <svg class="squiggle hero-squiggle draw-on-scroll" viewBox="0 0 168 14" aria-hidden="true"><path d="M3 9 Q24 2 45 8 T87 7 T129 8 T165 5"/></svg>
+      <p class="hero-sub">Anh/chị nhập ngày hết hạn in trên thẻ cư trú để xem ngay khoảng thời gian nộp hồ sơ tại OAMP. Mọi thứ tính trực tiếp trên điện thoại, không lưu hay gửi dữ liệu đi đâu.</p>
 
       <form class="form-card" id="renewalForm" novalidate>
         <label for="expiry">Ngày hết hạn thẻ <span class="req">*</span></label>
         <input class="calc-input-big" type="text" id="expiry" name="expiry" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="19.12.2026" required>
         <div class="hint">Nhập theo định dạng Séc: <strong>dd.mm.yyyy</strong> (ví dụ: 19.12.2026).</div>
-        <div class="submit-row"><button class="btn btn-red" type="submit" id="calcBtn">Tính ngày gia hạn</button></div>
+        <div class="submit-row"><button class="btn btn-red" type="submit" id="calcBtn">Xem kết quả ngay</button></div>
         <div class="msg" id="calcErr" role="status" aria-live="polite"></div>
       </form>
 
       <div class="card calc-result" id="calcResult" hidden role="region" aria-live="polite" aria-label="Kết quả tính ngày gia hạn">
-        <p class="calc-status" id="calcStatus">
-          <span class="calc-status-ic" id="calcStatusIcon" aria-hidden="true"></span>
-          <span id="calcStatusText"></span>
-        </p>
+        <div class="calc-res-top">
+          <span class="sen-slot" id="calcSen" aria-hidden="true"></span>
+          <p class="calc-status" id="calcStatus">
+            <span class="calc-status-ic" id="calcStatusIcon" aria-hidden="true"></span>
+            <span id="calcStatusText"></span>
+          </p>
+        </div>
 
         <div class="calc-hero-count">
           <span class="calc-hero-num" id="calcHeroNum"></span>
           <span class="calc-hero-sub" id="calcHeroSub"></span>
+        </div>
+
+        <!-- MOMENT 4: Hành trình nộp hồ sơ (SVG tự vẽ theo kết quả từ renewal-calc.js) -->
+        <div class="journey-box">
+          <p class="journey-title" id="journeyTitle">Mốc thời gian nộp hồ sơ gia hạn</p>
+          <svg class="journey-svg" id="journeySvg" viewBox="0 0 320 88" role="img" aria-labelledby="journeyTitle">
+            <line class="journey-base" x1="28" y1="44" x2="292" y2="44"/>
+            <line class="journey-win journey-win-open" id="jWinLine" x1="28" y1="44" x2="292" y2="44"/>
+            <circle id="jOpenDot" cx="28" cy="44" r="6" fill="#FFFDF8" stroke="#2A2723" stroke-width="2.5"/>
+            <circle id="jExpDot" cx="292" cy="44" r="6" fill="#A5121E" stroke="#2A2723" stroke-width="2.5"/>
+            <circle id="jTodayDot" cx="160" cy="44" r="8" fill="#E9B23A" stroke="#2A2723" stroke-width="2.5"/>
+            <text class="journey-lbl" id="jTodayLbl" x="160" y="22" text-anchor="middle">Hôm nay</text>
+            <text class="journey-lbl" id="jOpenLbl" x="28" y="68" text-anchor="start">Mở đợt</text>
+            <text class="journey-date" id="jOpenDate" x="28" y="82" text-anchor="start"></text>
+            <text class="journey-lbl" id="jExpLbl" x="292" y="68" text-anchor="end">Hạn chót</text>
+            <text class="journey-date" id="jExpDate" x="292" y="82" text-anchor="end"></text>
+          </svg>
         </div>
 
         <dl class="calc-rows">
@@ -80,7 +101,10 @@
       <div class="calc-footer-box">
         <p class="calc-note">Thông tin chỉ để tham khảo. Hãy kiểm tra lại với văn phòng OAMP hoặc liên hệ Ateka trước khi nộp.</p>
         <p class="calc-zalo">
-          <a class="btn btn-zalo" href="https://zalo.me/420776896807" target="_blank" rel="noopener">Nhắn Ateka qua Zalo</a>
+          <a class="btn btn-zalo" href="https://zalo.me/420776896807" target="_blank" rel="noopener">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>Nhắn Ateka qua Zalo</span>
+          </a>
         </p>
       </div>
     </div>
@@ -90,11 +114,8 @@
 <footer>
   <div class="wrap">
     <p class="disclaimer">Thông tin mang tính tham khảo, không phải tư vấn pháp lý hay thuế cá nhân. Luật, phí và hạn nộp vui lòng kiểm tra lại với văn phòng.</p>
-    <div class="footer-links">
-      <a href="/privacy.html">Chính sách quyền riêng tư</a>
-      <a href="mailto:gocvietsec@gmail.com">gocvietsec@gmail.com</a>
-    </div>
-    <p class="small">© <span id="year">2026</span> Góc Việt Séc · Ateka (Cheb)</p>
+    <p><a href="/privacy.html">Chính sách quyền riêng tư</a> · <a href="mailto:gocvietsec@gmail.com">gocvietsec@gmail.com</a></p>
+    <p class="small">© <span id="year">2026</span> Gốc Việt Séc · Ateka (Cheb)</p>
     <p class="small">Vận hành bởi Ateka</p>
   </div>
 </footer>

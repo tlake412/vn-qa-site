@@ -1,5 +1,6 @@
 "use strict";
-// Góc Việt Séc – Trình duyệt chỉ gọi /api/questions. Danh sách chủ đề lấy từ máy chủ (1 nguồn duy nhất).
+// Trình duyệt chỉ gọi /api/questions. Danh sách chủ đề lấy từ máy chủ (1 nguồn duy nhất).
+// Hỗ trợ bộ chọn nhanh "Bạn đang cần gì?" (Moment 2) chỉ sắp xếp lại công cụ và lọc câu hỏi sẵn có.
 (function () {
   var FALLBACK_CATS = [
     "Visa & pobyt", "Thuế & EET", "ČSSZ & VZP", "Tài chính", "Vay & nợ",
@@ -19,9 +20,14 @@
     return el;
   }
 
-  var state = { category: "", q: "", offset: 0, loading: false, catsReady: false, cats: FALLBACK_CATS };
+  var state = { category: "", q: "", offset: 0, loading: false, catsReady: false, cats: FALLBACK_CATS, picked: "" };
   var feed = $("feed"), statusLine = $("feedStatus"), moreBtn = $("moreBtn");
   var chips = $("chips"), sel = $("category");
+
+  function catTone(name) {
+    var idx = state.cats.indexOf(name);
+    return "cat-" + ((idx >= 0 ? idx : 0) % 6);
+  }
 
   function syncCategoryChips() {
     Array.prototype.forEach.call(chips.children, function (c) {
@@ -54,6 +60,14 @@
     try { var x = new URL(u); return (x.protocol === "http:" || x.protocol === "https:") ? x : null; } catch (e) { return null; }
   }
 
+  function avatarInfo(name) {
+    var s = String(name || "").trim();
+    if (!s || s === "Ẩn danh") return { ch: "★", cls: "av-0" };
+    var sum = 0;
+    for (var i = 0; i < s.length; i++) sum = (sum + s.charCodeAt(i)) % 5;
+    return { ch: s.charAt(0).toUpperCase(), cls: "av-" + sum };
+  }
+
   function renderAnswer(a) {
     var head = h("div", { class: "answer-head" }, h("span", { text: "Câu trả lời" }));
     if (a.verified) head.appendChild(h("span", { class: "badge", text: "✔ Đã kiểm chứng" }));
@@ -61,7 +75,7 @@
     box.appendChild(h("p", { class: "legal", text: LEGAL }));
     var url = a.source_url && safeUrl(a.source_url);
     if (url) {
-      box.appendChild(h("p", { class: "source" }, h("span", { text: "Nguồn tham khảo: " }),
+      box.appendChild(h("p", { class: "source" }, h("span", { text: "Nguồn: " }),
         h("a", { href: url.href, target: "_blank", rel: "noopener noreferrer nofollow", text: url.hostname })));
     }
     return box;
@@ -69,7 +83,8 @@
 
   function renderCard(q) {
     var date = new Date(q.created_at).toLocaleDateString("vi-VN");
-    var tagBtn = h("button", { type: "button", class: "tag tag-btn", text: q.category });
+    var av = avatarInfo(q.display_name);
+    var tagBtn = h("button", { type: "button", class: "tag tag-btn " + catTone(q.category), text: q.category });
     tagBtn.addEventListener("click", function () {
       state.category = q.category;
       syncCategoryChips();
@@ -77,6 +92,7 @@
     });
     var card = h("article", { class: "card post-card" },
       h("div", { class: "post-head" },
+        h("span", { class: "avatar " + av.cls, "aria-hidden": "true", text: av.ch }),
         h("div", { class: "post-who" },
           h("span", { class: "post-author", text: q.display_name }),
           h("span", { class: "post-date", text: date })
@@ -93,17 +109,21 @@
     } else {
       card.appendChild(h("p", { class: "waiting", text: "Đang chờ câu trả lời từ quản trị viên…" }));
     }
-    if (q.url) card.appendChild(h("a", { class: "share-link", href: q.url, text: "Xem trang riêng của câu hỏi này →" }));
+    if (q.url) card.appendChild(h("a", { class: "share-link", href: q.url, text: "Mở trang riêng để chia sẻ →" }));
     return card;
   }
 
   function renderEmptyState() {
     statusLine.textContent = "";
     var text = state.q
-      ? "Chưa tìm thấy câu hỏi nào khớp với “" + state.q + "”. Anh/chị có thể thử từ khoá ngắn hơn hoặc gửi câu hỏi mới ở mục bên dưới."
-      : "Chưa có câu hỏi nào trong mục này. Mời anh/chị gửi câu hỏi đầu tiên, quản trị viên sẽ xem và trả lời sớm.";
-    var box = h("div", { class: "empty-card" }, h("p", { text: text }));
-    var row = h("div", { class: "actions" }, h("a", { class: "btn btn-small btn-red", href: "#hoi", text: "Gửi câu hỏi mới" }));
+      ? "Chưa tìm thấy câu hỏi nào khớp với “" + state.q + "”. Anh/chị thử gõ từ ngắn hơn hoặc gửi câu hỏi mới ngay bên dưới nhé."
+      : "Chưa có câu hỏi nào trong mục này. Anh/chị cứ mạnh dạn gửi câu hỏi đầu tiên, Ateka đọc và trả lời sớm nhé!";
+    var box = h("div", { class: "empty-card" });
+    if (window.GVS && window.GVS.makeSen) {
+      box.appendChild(h("span", { class: "sen-slot" }, window.GVS.makeSen("happy", "sen-sm")));
+    }
+    var body = h("div", { class: "empty-body" }, h("p", { text: text }));
+    var row = h("div", { class: "actions" }, h("a", { class: "btn btn-small btn-red", href: "#hoi", text: "Gửi câu hỏi ngay" }));
     if (state.q || state.category) {
       var clearBtn = h("button", { class: "btn btn-small btn-soft", type: "button", text: "Xem tất cả câu hỏi" });
       clearBtn.addEventListener("click", function () {
@@ -111,11 +131,13 @@
         state.category = "";
         $("search").value = "";
         syncCategoryChips();
+        clearSituationPick();
         load(true);
       });
       row.appendChild(clearBtn);
     }
-    box.appendChild(row);
+    body.appendChild(row);
+    box.appendChild(body);
     statusLine.appendChild(box);
   }
 
@@ -128,7 +150,17 @@
     try { el = document.querySelector(hash); } catch (err) { return; }
     if (!el) return;
     hashAligned = true;
-    el.scrollIntoView({ block: "start", behavior: "auto" });
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    function jump() {
+      root.style.scrollBehavior = "auto";
+      el.scrollIntoView({ block: "start", behavior: "auto" });
+    }
+    jump();
+    requestAnimationFrame(function () {
+      jump();
+      requestAnimationFrame(function () { root.style.scrollBehavior = prev; });
+    });
   }
 
   var reqId = 0;
@@ -160,10 +192,89 @@
         moreBtn.hidden = !res.d.hasMore;
         revealHashTarget();
       })
-      .catch(function () { if (mine === reqId) statusLine.textContent = "Không tải được danh sách. Anh/chị kiểm tra kết nối mạng rồi thử lại."; })
+      .catch(function () { if (mine === reqId) statusLine.textContent = "Không tải được danh sách. Anh/chị kiểm tra mạng rồi thử lại nhé."; })
       .then(function () { if (mine === reqId) state.loading = false; });
   }
   moreBtn.addEventListener("click", function () { load(false); });
+
+  // MOMENT 2: Bộ chọn tình huống "Bạn đang cần gì?" (sắp xếp lại thẻ công cụ & lọc câu hỏi sẵn có)
+  var SITUATIONS = {
+    pobyt: { label: "Gia hạn thẻ cư trú", tool: "renewal", cat: "Visa & pobyt" },
+    letter: { label: "Thư tiếng Séc", tool: "letter", cat: "Dịch thuật" },
+    vzp: { label: "Bảo hiểm VZP / ČSSZ", tool: "checklist", cat: "ČSSZ & VZP" },
+    tax: { label: "Thuế và EET", tool: "checklist", cat: "Thuế & EET" },
+    citizenship: { label: "Quốc tịch / Hộ chiếu", tool: "checklist", cat: "Hồ sơ visa khó" },
+    other: { label: "Chủ đề khác", tool: "", cat: "Khác" }
+  };
+  var toolsGrid = $("toolsGrid");
+  var defaultTools = toolsGrid ? Array.prototype.slice.call(toolsGrid.children) : [];
+  var pickerStatus = $("pickerStatus");
+  var pickTriggers = document.querySelectorAll("[data-pick]");
+
+  function updateToolsOrder(primaryTool) {
+    if (!toolsGrid) return;
+    var ordered = defaultTools.slice();
+    if (primaryTool) {
+      ordered.sort(function (a, b) {
+        var am = a.getAttribute("data-tool") === primaryTool ? 0 : 1;
+        var bm = b.getAttribute("data-tool") === primaryTool ? 0 : 1;
+        return am - bm;
+      });
+    }
+    ordered.forEach(function (card) {
+      var isHit = !!primaryTool && card.getAttribute("data-tool") === primaryTool;
+      card.classList.toggle("is-picked", isHit);
+      card.classList.add("is-visible");
+      var pill = card.querySelector(".match-pill");
+      if (pill) pill.hidden = !isHit;
+      toolsGrid.appendChild(card);
+    });
+  }
+
+  function syncPickButtons() {
+    for (var i = 0; i < pickTriggers.length; i++) {
+      var btn = pickTriggers[i];
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-pick") === state.picked ? "true" : "false");
+    }
+  }
+
+  function clearSituationPick() {
+    state.picked = "";
+    syncPickButtons();
+    updateToolsOrder("");
+    if (pickerStatus) { pickerStatus.hidden = true; pickerStatus.textContent = ""; }
+  }
+
+  function applySituation(key) {
+    if (!key || state.picked === key) {
+      clearSituationPick();
+      state.category = "";
+      syncCategoryChips();
+      load(true);
+      return;
+    }
+    var cfg = SITUATIONS[key];
+    if (!cfg) return;
+    state.picked = key;
+    syncPickButtons();
+    updateToolsOrder(cfg.tool);
+    state.category = cfg.cat;
+    syncCategoryChips();
+    if (sel && state.cats.indexOf(cfg.cat) !== -1) sel.value = cfg.cat;
+    if (pickerStatus) {
+      pickerStatus.textContent = "✓ Đã ưu tiên công cụ và câu hỏi mục “" + cfg.label + "” cho anh/chị (chạm lại để xem tất cả).";
+      pickerStatus.hidden = false;
+    }
+    load(true);
+  }
+
+  for (var p = 0; p < pickTriggers.length; p++) {
+    (function (el) {
+      el.addEventListener("click", function () {
+        applySituation(el.getAttribute("data-pick"));
+      });
+    })(pickTriggers[p]);
+  }
 
   // Tìm kiếm không dấu (xử lý ở máy chủ, debounce 350ms)
   var searchBox = $("search"), timer = null;
@@ -184,9 +295,9 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     msg.className = "msg"; msg.textContent = "";
-    if (!sel.value) return show("err", "Anh/chị vui lòng chọn chủ đề trước khi gửi.");
+    if (!sel.value) return show("err", "Anh/chị vui lòng chọn chủ đề trước khi gửi nhé.");
     if ($("title").value.trim().length < 5) return show("err", "Tiêu đề cần ít nhất 5 ký tự để mọi người dễ hiểu câu hỏi của anh/chị.");
-    if ($("body").value.trim().length < 10) return show("err", "Nội dung cần ít nhất 10 ký tự để quản trị viên trả lời đúng ý anh/chị.");
+    if ($("body").value.trim().length < 10) return show("err", "Nội dung cần ít nhất 10 ký tự để Ateka trả lời đúng ý anh/chị.");
     if (!$("consent").checked) return show("err", "Anh/chị cần đánh dấu đồng ý về việc xử lý dữ liệu cá nhân.");
 
     btn.disabled = true; btn.textContent = "Đang gửi…";
@@ -210,10 +321,10 @@
         show("ok", "Cảm ơn anh/chị! Câu hỏi đã được gửi và sẽ hiển thị sau khi quản trị viên duyệt.");
       } else {
         var code = res.data.code ? " (mã lỗi: " + res.data.code + ")" : (res.status >= 500 ? " (mã lỗi: HTTP " + res.status + ")" : "");
-        show("err", (res.data.error || "Gửi chưa được. Anh/chị vui lòng thử lại sau.") + code);
+        show("err", (res.data.error || "Gửi chưa được. Anh/chị vui lòng thử lại sau nhé.") + code);
       }
     }).catch(function () {
-      show("err", "Gửi chưa được. Anh/chị kiểm tra kết nối mạng rồi thử lại.");
+      show("err", "Gửi chưa được. Anh/chị kiểm tra mạng rồi thử lại nhé.");
     }).then(function () { btn.disabled = false; btn.textContent = "Gửi câu hỏi"; });
   });
 })();
