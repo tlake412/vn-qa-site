@@ -1,5 +1,5 @@
 "use strict";
-// Gốc Việt Séc – Bé Sen (inline SVG, 3 tư thế: wave / think / happy), hiệu ứng cuộn và thanh nút di động.
+// Góc Việt Séc – Bé Sen (inline SVG, 3 tư thế: wave / think / happy), hiệu ứng cuộn và thanh nút di động.
 // Không dùng innerHTML, không gắn style inline (tuân thủ CSP chặt), không lưu dữ liệu cá nhân.
 (function (root) {
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -81,6 +81,16 @@
   // Năm bản quyền
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  // Một nguồn duy nhất cho link đặt lịch hẹn (đổi 1 dòng ở đây để chuyển sang Google Calendar cho mọi trang)
+  var BOOKING_URL = "https://zalo.me/420776896807";
+  var bodyBooking = document.body && document.body.getAttribute("data-booking-url");
+  var activeBookingUrl = bodyBooking || BOOKING_URL;
+  if (document.body && !bodyBooking) document.body.setAttribute("data-booking-url", activeBookingUrl);
+  var bookingLinks = document.querySelectorAll("a[data-booking-url]");
+  for (var b = 0; b < bookingLinks.length; b++) {
+    bookingLinks[b].setAttribute("href", activeBookingUrl);
+  }
 
   // Hiện bảng style-guide tạm khi mở /?styleguide
   var sg = document.getElementById("styleguidePanel");

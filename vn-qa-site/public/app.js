@@ -199,11 +199,12 @@
 
   // MOMENT 2: Bộ chọn tình huống "Bạn đang cần gì?" (sắp xếp lại thẻ công cụ & lọc câu hỏi sẵn có)
   var SITUATIONS = {
+    tax: { label: "Thuế và EET", tool: "eet", cat: "Thuế & EET" },
     pobyt: { label: "Gia hạn thẻ cư trú", tool: "renewal", cat: "Visa & pobyt" },
-    letter: { label: "Thư tiếng Séc", tool: "letter", cat: "Dịch thuật" },
-    vzp: { label: "Bảo hiểm VZP / ČSSZ", tool: "checklist", cat: "ČSSZ & VZP" },
-    tax: { label: "Thuế và EET", tool: "checklist", cat: "Thuế & EET" },
-    citizenship: { label: "Quốc tịch / Hộ chiếu", tool: "checklist", cat: "Hồ sơ visa khó" },
+    doctor: { label: "Đi khám bác sĩ", tool: "doctor", cat: "Bác sĩ & y tế" },
+    vzp: { label: "Bảo hiểm VZP / ČSSZ", tool: "doctor", cat: "ČSSZ & VZP" },
+    letter: { label: "Thư tiếng Séc", tool: "", cat: "Dịch thuật" },
+    citizenship: { label: "Xin quốc tịch", tool: "citizen", cat: "Hồ sơ visa khó" },
     other: { label: "Chủ đề khác", tool: "", cat: "Khác" }
   };
   var toolsGrid = $("toolsGrid");
@@ -213,21 +214,12 @@
 
   function updateToolsOrder(primaryTool) {
     if (!toolsGrid) return;
-    var ordered = defaultTools.slice();
-    if (primaryTool) {
-      ordered.sort(function (a, b) {
-        var am = a.getAttribute("data-tool") === primaryTool ? 0 : 1;
-        var bm = b.getAttribute("data-tool") === primaryTool ? 0 : 1;
-        return am - bm;
-      });
-    }
-    ordered.forEach(function (card) {
+    defaultTools.forEach(function (card) {
       var isHit = !!primaryTool && card.getAttribute("data-tool") === primaryTool;
       card.classList.toggle("is-picked", isHit);
       card.classList.add("is-visible");
       var pill = card.querySelector(".match-pill");
       if (pill) pill.hidden = !isHit;
-      toolsGrid.appendChild(card);
     });
   }
 
