@@ -92,12 +92,6 @@
     bookingLinks[b].setAttribute("href", activeBookingUrl);
   }
 
-  // Hiện bảng style-guide tạm khi mở /?styleguide
-  var sg = document.getElementById("styleguidePanel");
-  if (sg && /(?:^|[?&])styleguide(?:=|&|$)/.test(location.search)) {
-    sg.hidden = false;
-  }
-
   mountMascots();
 
   // Hiệu ứng xuất hiện khi cuộn + vẽ nét squiggle & đường chấm
