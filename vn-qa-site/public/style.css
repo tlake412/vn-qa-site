@@ -192,6 +192,7 @@ section[id]{scroll-margin-top:76px}
 .svc-hero-top .sen-svg{width:60px;height:60px}
 .svc-hero h1{margin:0 0 6px;font-size:clamp(26px,7vw,38px)}
 .svc-lead{margin:0;color:var(--ink);font-size:1.02rem;line-height:1.6}
+.svc-check{width:100%;margin-top:14px;text-align:center}
 .svc-card{max-width:680px;padding:20px;margin-bottom:16px}
 .svc-card h2{font-size:1.25rem;margin:0 0 12px}
 .svc-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}

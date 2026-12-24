@@ -2,6 +2,14 @@
 
 Rule: whenever `schema.sql` changes, paste the whole file into Neon SQL Editor again (safe to re-run).
 
+## EET 2.0 checker at `/eet/` (2026-12-21; nothing deployed)
+
+- **New (`public/eet/`):** 60-second VI/CZ questionnaire. These are built files: do not edit them by hand. No database or server code.
+- **Browser storage:** remembers the chosen language and ticked checklist items on the visitor's own device; nothing is sent.
+- **EET page (`public/dich-vu-eet.html`, `public/style.css`):** one button linking to `/eet/`.
+- `noindex` is unchanged. No schema change.
+- **Source (`eet-src/`, not published):** edit the checker here, then rebuild into `public/eet/` as described in `eet-src/README.md`.
+
 ## Health-check fixes (2026-12-14)
 
 - **Privacy (`public/privacy.html`):** removed the public draft note ("Bản nháp – cần kiểm tra pháp lý"). The page now addresses the reader as "anh/chị". The operator line stays "Tuan Nguyen – Ateka, IČO 08415277, Bezejmenná 2884/1, 350 02 Cheb, gocvietsec@gmail.com".
